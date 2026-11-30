@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>烫手山芋接龙</title>
+<!--
+  烫手山芋接龙 · YAL 小圆AI素养教育
+  单文件，可以直接双击打开，适合课堂提问、会议破冰、读书会、团建分享。
+  名单、题库、时长都在「名单」里改，浏览器会记住上次的设置。
+  快捷键：Enter 主按钮 · 空格 暂停 · Q 换题 · 1-4 观众互动 · F 全屏
+-->
+<style>
+  /* 字体不随模板附带，用电脑上装好的：阿里巴巴普惠体 3.0（https://www.alibabafonts.com/#/font）。没装会用系统字体，页面左下角会提示一次。 */
+  @font-face { font-family: AliPuHui; font-weight: 400; src: local("Alibaba PuHuiTi 3 55 Regular"), local("Alibaba PuHuiTi 3.0 55 Regular"), local("AlibabaPuHuiTi_3_55_Regular"), local("AlibabaPuHuiTi-3-55-Regular"), local("Alibaba PuHuiTi"), local("AlibabaPuHuiTi-Regular"); }
+  @font-face { font-family: AliPuHui; font-weight: 700; src: local("Alibaba PuHuiTi 3 85 Bold"), local("Alibaba PuHuiTi 3.0 85 Bold"), local("AlibabaPuHuiTi_3_85_Bold"), local("AlibabaPuHuiTi-3-85-Bold"), local("Alibaba PuHuiTi Bold"), local("AlibabaPuHuiTi-Bold"); }
+  @font-face { font-family: AliBlack; font-weight: 900; src: local("Alibaba PuHuiTi 3 115 Black"), local("Alibaba PuHuiTi 3.0 115 Black"), local("AlibabaPuHuiTi_3_115_Black"), local("AlibabaPuHuiTi-3-115-Black"); }
+  :root {
+    --ink: #17443b; --paper: #fbf3e6; --card: #fffdf8;
+    --coral: #ff6456; --yellow: #f8bd3b; --mint: #7fd8b4; --blue: #8cc6f0; --peach: #ffb38a; --green: #00906c;
+    --felt: #17443b; --felt-2: #1f5a4e;
+    --title: AliBlack, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --body: AliPuHui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --ease: cubic-bezier(.2, .8, .2, 1); --back: cubic-bezier(.34, 1.56, .64, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--paper); }
+  body { font-family: var(--body); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; }
+  button { font-family: inherit; color: inherit; }
+  #app { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+    background: radial-gradient(rgba(23,68,59,.13) 1.6px, transparent 1.8px) 0 0 / 30px 30px, var(--paper); }
+  #world { position: absolute; inset: 0; }
+  #world.quake { animation: quake .5s linear; }
+  @keyframes quake { 10% { transform: translate(-14px, 6px) rotate(-.6deg); } 25% { transform: translate(12px, -8px) rotate(.5deg); } 40% { transform: translate(-9px, 4px); } 60% { transform: translate(6px, -3px); } 80% { transform: translate(-3px, 2px); } }
+
+  /* ── 舞台 ── */
+  .sun { position: absolute; left: 600px; top: 600px; width: 1500px; height: 1500px; margin: -750px 0 0 -750px; border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, rgba(248,189,59,.22) 0 9deg, rgba(248,189,59,0) 9deg 18deg);
+    -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%);
+    animation: spin 90s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .head { position: absolute; left: 72px; top: 44px; z-index: 4; }
+  .chip { display: inline-flex; align-items: center; gap: 12px; height: 46px; padding: 0 20px; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); font-size: 22px; font-weight: 700; box-shadow: 4px 4px 0 var(--ink); }
+  .chip i { width: 12px; height: 12px; border-radius: 50%; background: var(--coral); }
+  h1 { margin-top: 14px; font: 900 80px/1 var(--title); letter-spacing: .02em; text-shadow: 5px 5px 0 var(--yellow); }
+  h1 em { font-style: normal; color: var(--coral); text-shadow: 5px 5px 0 var(--ink); }
+
+  #table { position: absolute; left: 0; top: 0; width: 1200px; height: 1080px; pointer-events: none; }
+  #links path { fill: none; stroke: var(--coral); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 14; animation: march 1s linear infinite; }
+  #links path.new { stroke-dasharray: none; animation: draw .9s var(--ease) forwards; }
+  #links circle { fill: var(--coral); stroke: var(--ink); stroke-width: 3; }
+  @keyframes march { to { stroke-dashoffset: -16; } }
+  @keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+  #spark { transition: opacity .3s; }
+  #spark .rays { animation: flick .14s steps(2) infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes flick { 50% { transform: rotate(22deg) scale(1.25); } }
+  .tablehint { position: absolute; left: 600px; top: 760px; transform: translateX(-50%); z-index: 3; font-size: 26px; font-weight: 700; color: rgba(255,253,248,.75); letter-spacing: .1em; white-space: nowrap; transition: opacity .3s; }
+
+  /* 座位 */
+  #seats { position: absolute; inset: 0; z-index: 4; }
+  .seat { position: absolute; width: 0; height: 0; transition: transform .35s var(--ease); }
+  .seat .in { position: absolute; left: 0; top: 0; transform: translate(-50%, -44px); display: flex; flex-direction: column; align-items: center; transition: transform .35s var(--back), opacity .3s; }
+  .av { position: relative; width: 88px; height: 88px; border-radius: 50%; background: var(--c); border: 4px solid var(--ink); box-shadow: 5px 6px 0 var(--ink); display: grid; place-items: center; font: 900 40px/1 var(--title); transition: box-shadow .3s, filter .3s; }
+  .nm { margin-top: 10px; max-width: 200px; padding: 4px 16px; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); box-shadow: 3px 3px 0 var(--ink); font-size: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .3s, color .3s; }
+  .no { position: absolute; top: -10px; right: -12px; min-width: 38px; height: 38px; padding: 0 8px; border-radius: 19px; border: 3px solid var(--ink); background: var(--yellow); font: 900 20px/32px var(--title); text-align: center; display: none; }
+  .burn { position: absolute; bottom: -8px; left: -14px; width: 40px; height: 40px; display: none; }
+  .burn b { position: absolute; right: -6px; bottom: -4px; font: 900 18px var(--title); }
+  .seat.done .no { display: block; }
+  .seat.done .av { filter: grayscale(.55) brightness(1.05); }
+  .seat.done .nm { color: rgba(23,68,59,.55); }
+  .seat.burnt .burn { display: block; }
+  .seat.skip .in { opacity: .38; }
+  .seat.skip .av { border-style: dashed; box-shadow: none; }
+  .seat.skip .nm { text-decoration: line-through; }
+  .seat.hop .in { transform: translate(-50%, -56px) scale(1.12); }
+  .seat.hop .av { box-shadow: 0 0 0 10px rgba(248,189,59,.55), 5px 6px 0 var(--ink); }
+  .seat.current { z-index: 3; }
+  .seat.current .in { transform: translate(-50%, -52px) scale(1.24); }
+  .seat.current .av { animation: glow 1.1s ease-in-out infinite; }
+  .seat.current .nm { background: var(--yellow); color: var(--ink); }  /* 人名不用红色 */
+  @keyframes glow { 50% { box-shadow: 0 0 0 14px rgba(248,189,59,.5), 5px 6px 0 var(--ink); } }
+  .seat.pickable { cursor: pointer; }
+  .seat.pickable .in { animation: bob 1.2s ease-in-out infinite; animation-delay: var(--dl); }
+  .seat.pickable .av::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 3px dashed var(--coral); animation: spin 6s linear infinite; }
+  .seat.pickable:hover .in { animation: none; transform: translate(-50%, -60px) scale(1.18); }
+  .seat.pickable:hover .nm { background: var(--yellow); }
+  @keyframes bob { 50% { transform: translate(-50%, -54px); } }
+
+  /* ── 山芋 ── */
+  #potato { position: absolute; left: 0; top: 0; width: 240px; height: 220px; z-index: 6; pointer-events: none; will-change: transform; --heat: .2; }
+  #potato.hop { transition: transform .13s var(--ease); }
+  #potato.home { transition: transform .8s var(--back); }
+  #potato svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 calc(40px * var(--heat)) rgba(255,100,86,calc(.7 * var(--heat)))); }
+  #potato.panic svg { animation: shake .1s linear infinite; }
+  @keyframes shake { 0% { transform: translate(3px,0) rotate(2deg); } 50% { transform: translate(-3px,1px) rotate(-3deg); } 100% { transform: translate(1px,-2px) rotate(1deg); } }
+  #potato .flames { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(calc(.2 + 1 * var(--heat))); opacity: calc(var(--heat) * 1.6 - .2); transition: transform .4s, opacity .4s; }
+  #potato .fl { transform-box: fill-box; transform-origin: 50% 100%; animation: fire .45s ease-in-out infinite alternate; }
+  #potato .fl2 { animation-duration: .34s; animation-delay: -.2s; } #potato .fl3 { animation-duration: .4s; animation-delay: -.1s; }
+  @keyframes fire { from { transform: scaleY(.84) skewX(-4deg); } to { transform: scaleY(1.12) skewX(5deg); } }
+  #potato .body { fill: #f5bd6a; transition: fill .5s; }
+  #potato .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.6s infinite; }
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+  #potato .pp { transform-box: fill-box; transform-origin: center; transition: transform .2s; }
+  #potato .brow { transform-box: fill-box; transform-origin: center; transition: transform .25s; }
+  #potato .m, #potato .sw, #potato .soot, #potato .happyeye { opacity: 0; transition: opacity .15s; }
+  #potato .sw { animation: drip 1s ease-in infinite; }
+  #potato .sw2 { animation-delay: -.5s; }
+  @keyframes drip { from { transform: translateY(-4px); } to { transform: translateY(12px); } }
+  #potato[data-mood=calm] .m-smile, #potato[data-mood=warm] .m-smile { opacity: 1; }
+  #potato[data-mood=warm] .bl { transform: translateY(-4px); } #potato[data-mood=warm] .br { transform: translateY(-4px); }
+  #potato[data-mood=hot] .m-worry, #potato[data-mood=hot] .sw1 { opacity: 1; }
+  #potato[data-mood=hot] .bl, #potato[data-mood=panic] .bl { transform: rotate(14deg) translateY(-2px); }
+  #potato[data-mood=hot] .br, #potato[data-mood=panic] .br { transform: rotate(-14deg) translateY(-2px); }
+  #potato[data-mood=panic] .m-scream, #potato[data-mood=panic] .sw { opacity: 1; }
+  #potato[data-mood=panic] .pp { transform: scale(.6); }
+  #potato[data-mood=burnt] .m-o, #potato[data-mood=burnt] .soot { opacity: 1; }
+  #potato[data-mood=burnt] .body { fill: #b07a45; }
+  #potato[data-mood=burnt] .flames { opacity: 0; }
+  #potato[data-mood=burnt] .pp { transform: scale(.45); }
+  #potato[data-mood=happy] .m-grin, #potato[data-mood=happy] .happyeye { opacity: 1; }
+  #potato[data-mood=happy] .eyes { opacity: 0; }
+  .puff { position: absolute; left: 110px; top: 30px; width: 46px; height: 46px; border-radius: 50%; background: rgba(90,90,90,.35); opacity: 0; }
+  #potato[data-mood=burnt] .puff { animation: puff 1.6s ease-out infinite; }
+  #potato .puff:nth-child(3) { animation-delay: -.55s; left: 80px; } #potato .puff:nth-child(4) { animation-delay: -1.1s; left: 140px; }
+  @keyframes puff { 0% { transform: translateY(0) scale(.4); opacity: .8; } 100% { transform: translateY(-120px) scale(1.8); opacity: 0; } }
+
+  /* 爆炸 */
+  #flash { position: absolute; inset: 0; z-index: 30; background: #fffdf8; opacity: 0; pointer-events: none; }
+  #flash.go { animation: flash .6s ease-out; }
+  @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+  #kaboom { position: absolute; z-index: 12; width: 460px; height: 460px; margin: -230px 0 0 -230px; pointer-events: none; opacity: 0; display: grid; place-items: center; }
+  #kaboom svg { position: absolute; inset: 0; }
+  #kaboom span { position: relative; font: 900 110px var(--title); color: var(--coral); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; transform: rotate(-8deg); }
+  #kaboom.go { animation: kaboom 1.5s var(--back) forwards; }
+  @keyframes kaboom { 0% { opacity: 0; transform: scale(.2) rotate(-30deg); } 18% { opacity: 1; transform: scale(1.1) rotate(4deg); } 30% { transform: scale(1) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(.9); } }
+
+  /* ── 控制台 ── */
+  #panel { position: absolute; left: 1232px; top: 40px; width: 648px; height: 1000px; z-index: 5; padding: 30px 36px 26px; border: 4px solid var(--ink); border-radius: 36px; background: var(--card); box-shadow: 10px 10px 0 var(--ink); display: flex; flex-direction: column; }
+  .ptop { display: flex; align-items: center; justify-content: space-between; }
+  .prog { font: 900 24px var(--title); }
+  .prog small { font: 700 20px var(--body); opacity: .55; margin-left: 6px; }
+  .tools { display: flex; gap: 10px; }
+  .tb { height: 46px; padding: 0 18px; border-radius: 23px; border: 3px solid var(--ink); background: var(--card); font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  .tb:hover { background: var(--yellow); }
+  .tb:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .lab { font-size: 22px; font-weight: 700; letter-spacing: .12em; opacity: .6; }
+  .whobox { margin-top: 18px; }
+  #who { margin-top: 4px; height: 112px; display: flex; align-items: center; gap: 18px; font: 900 96px/1 var(--title); white-space: nowrap; overflow: hidden; }
+  #who .dot { flex: none; width: 70px; height: 70px; border-radius: 50%; border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); display: grid; place-items: center; font-size: 32px; }
+  #who.wait { font: 700 46px var(--body); opacity: .45; }
+  #who.pop .txt { animation: pop .6s var(--back); display: inline-block; }
+  /* 「圈」这类全包围字在超粗字体里内部会挤成黑块；大号人名改用系统字体，笔画更清楚 */
+  #who .txt, #gift .gt h2 em { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-weight: 600; letter-spacing: .01em; }
+  @keyframes pop { from { transform: scale(.4) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .trow { margin-top: 12px; display: flex; align-items: center; gap: 26px; }
+  #clock { flex: none; min-width: 230px; white-space: nowrap; font: 900 96px/1 var(--title); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  #clock.hot { color: var(--coral); animation: thump 1s infinite; }
+  @keyframes thump { 0%, 100% { transform: scale(1); } 10% { transform: scale(1.08); } }
+  .heat { flex: 1; }
+  .heat .top { display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; }
+  .heat .top b { color: var(--coral); }
+  .meter { margin-top: 10px; height: 30px; border: 3px solid var(--ink); border-radius: 15px; background: #f1e6d3; overflow: hidden; position: relative; }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, var(--mint), var(--yellow) 55%, var(--coral)); transition: width .25s linear; }
+  .meter::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 3px), var(--ink) calc(20% - 3px) 20%); opacity: .25; }
+  #status { margin-top: 10px; font-size: 22px; min-height: 30px; }
+  #status b { color: var(--ink); }  /* 状态行里的 b 是人名，不能红 */
+  #status b.alert { color: var(--coral); }
+
+  .qcard { position: relative; margin-top: 18px; padding: 22px 26px 20px; border: 4px solid var(--ink); border-radius: 26px; background: var(--yellow); box-shadow: 6px 6px 0 var(--ink); transform: rotate(-1deg); min-height: 196px; transition: transform .2s var(--ease); }
+  .qcard.out { transform: rotate(-1deg) rotateX(90deg); transition: transform .18s ease-in; }
+  .qcard .qh { display: flex; justify-content: space-between; align-items: center; }
+  .qcard .qh span { font-size: 20px; font-weight: 700; letter-spacing: .12em; }
+  .qcard .tb { height: 40px; font-size: 18px; padding: 0 14px; }
+  .qcard .tb:hover { background: var(--card); }
+  #q { margin-top: 12px; font: 900 34px/1.38 var(--title); }
+  #twist { position: absolute; right: -22px; top: -30px; max-width: 300px; padding: 10px 18px; border: 3px solid var(--ink); border-radius: 14px; background: var(--coral); color: #fff; box-shadow: 4px 4px 0 var(--ink); transform: rotate(6deg) scale(0); transform-origin: 80% 50%; transition: transform .45s var(--back); }
+  #twist.on { transform: rotate(6deg) scale(1); }
+  #twist b { display: block; font: 900 26px var(--title); }
+  #twist span { display: block; font-size: 19px; font-weight: 700; margin-top: 2px; opacity: .95; }
+
+  .acts { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .big { height: 96px; border: 4px solid var(--ink); border-radius: 26px; background: var(--coral); color: #fff; font: 900 38px var(--title); letter-spacing: .03em; cursor: pointer; box-shadow: 0 8px 0 var(--ink); transition: transform .08s, box-shadow .08s, filter .15s; }
+  .big:hover { filter: brightness(1.06); }
+  .big:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--ink); }
+  .big[disabled] { background: #e9ddc9; color: rgba(23,68,59,.5); cursor: default; }
+  .row2 { display: flex; gap: 12px; min-height: 60px; }
+  .row2 .b2 { white-space: nowrap; padding: 0 8px; }
+  .b2 { flex: 1; height: 60px; border: 3px solid var(--ink); border-radius: 18px; background: var(--card); font-size: 23px; font-weight: 700; cursor: pointer; box-shadow: 3px 4px 0 var(--ink); }
+  .b2:hover { background: var(--mint); }
+  .b2:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .reacts { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
+  .reacts .lab { margin-right: 4px; font-size: 19px; }
+  .rb { flex: 1; height: 54px; border: 3px solid var(--ink); border-radius: 27px; background: var(--rc); font-size: 21px; font-weight: 700; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); position: relative; }
+  .rb kbd { position: absolute; top: -10px; right: -4px; width: 24px; height: 24px; border-radius: 6px; background: var(--ink); color: var(--card); font: 700 14px/24px var(--body); }
+  .rb:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .chain { margin-top: auto; padding-top: 14px; border-top: 3px dashed rgba(23,68,59,.25); }
+  #chain { margin-top: 8px; display: flex; align-items: center; height: 46px; overflow: hidden; }
+  #chain .ca { flex: none; width: 42px; height: 42px; margin-right: -8px; border-radius: 50%; border: 3px solid var(--ink); display: grid; place-items: center; font: 900 18px var(--title); }
+  #chain .more { margin-left: 18px; font-size: 20px; font-weight: 700; opacity: .6; }
+  #chain .empty { font-size: 20px; opacity: .45; }
+  .credit { margin-top: 10px; font-size: 16px; opacity: .45; letter-spacing: .06em; }
+
+  /* 观众互动 */
+  .rx { position: absolute; z-index: 14; padding: 10px 24px; border: 4px solid var(--ink); border-radius: 22px; background: var(--rc); box-shadow: 5px 5px 0 var(--ink); font: 900 var(--fs) var(--title); white-space: nowrap; pointer-events: none; animation: rise 2.4s var(--ease) forwards; }
+  @keyframes rise { 0% { transform: translate(0, 40px) rotate(var(--r)) scale(.3); opacity: 0; } 15% { transform: translate(0, 0) rotate(var(--r)) scale(1.1); opacity: 1; } 25% { transform: translate(0, -20px) rotate(var(--r)) scale(1); } 80% { opacity: 1; } 100% { transform: translate(var(--dx), -420px) rotate(calc(var(--r) * -1)) scale(.9); opacity: 0; } }
+
+  /* 完成 */
+  #fin { position: absolute; left: 600px; top: 600px; z-index: 9; transform: translate(-50%, -50%) scale(.3); opacity: 0; pointer-events: none; text-align: center; padding: 34px 54px; border: 4px solid var(--ink); border-radius: 30px; background: var(--card); box-shadow: 8px 8px 0 var(--ink); transition: transform .6s var(--back), opacity .3s; }
+  #fin.on { transform: translate(-50%, -50%) scale(1) rotate(-2deg); opacity: 1; }
+  #fin h3 { font: 900 64px var(--title); color: var(--coral); }
+  #fin .stats { margin-top: 14px; display: flex; gap: 30px; justify-content: center; }
+  #fin .stats div { font-size: 20px; font-weight: 700; opacity: .7; }
+  #fin .stats b { display: block; font: 900 48px var(--title); opacity: 1; color: var(--ink); }
+
+  /* 惊喜盲盒 */
+  #gift { position: absolute; left: 0; top: 0; width: 1200px; height: 1080px; z-index: 15; display: none; background: radial-gradient(circle at 600px 600px, rgba(251,243,230,.95) 0, rgba(251,243,230,.88) 420px, rgba(251,243,230,.6) 700px); }
+  #gift.on { display: block; animation: fadein .3s; }
+  @keyframes fadein { from { opacity: 0; } }
+  #gift .gt { position: absolute; left: 600px; top: 200px; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  #gift .gt .chip { box-shadow: 4px 4px 0 var(--ink); }
+  #gift .gt h2 { margin-top: 14px; font: 900 64px var(--title); }
+  #gift .gt h2 em { font-style: normal; color: var(--ink); background: linear-gradient(transparent 62%, var(--yellow) 62%); padding: 0 6px; }
+  #gift .rays { position: absolute; left: 600px; top: 640px; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; border-radius: 50%; opacity: 0; transform: scale(.3);
+    background: repeating-conic-gradient(var(--rayc, rgba(248,189,59,.5)) 0 7deg, transparent 7deg 18deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%); mask: radial-gradient(circle, #000 10%, transparent 60%); transition: opacity .4s, transform .8s var(--ease); }
+  #gift.open .rays { opacity: 1; transform: scale(1); animation: spin 14s linear infinite; }
+  .gbox { position: absolute; left: 450px; top: 480px; width: 300px; height: 300px; cursor: pointer; }
+  .gbox svg { width: 100%; height: 100%; overflow: visible; }
+  #gift:not(.open) .gbox { animation: gbob 1.4s ease-in-out infinite; }
+  @keyframes gbob { 50% { transform: translateY(-14px) rotate(-2deg); } }
+  #gift.shaking .gbox { animation: rumble .09s linear infinite; }
+  @keyframes rumble { 0% { transform: translate(4px, 0) rotate(3deg); } 50% { transform: translate(-4px, -3px) rotate(-4deg); } 100% { transform: translate(2px, 2px) rotate(1deg); } }
+  #lid { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .7s var(--back), opacity .6s .3s; }
+  #gift.open #lid { transform: translate(60px, -260px) rotate(32deg); opacity: 0; }
+  #gift.open .gbox { cursor: default; }
+  .ghint { position: absolute; left: 600px; top: 810px; transform: translateX(-50%); font-size: 26px; font-weight: 700; opacity: .65; white-space: nowrap; }
+  #gift.open .ghint { opacity: 0; }
+  .gcard { position: absolute; left: 600px; top: 600px; width: 640px; padding: 30px 40px 32px; text-align: center; border: 4px solid var(--ink); border-radius: 30px; background: var(--card); box-shadow: 10px 10px 0 var(--ink);
+    transform: translate(-50%, -20%) scale(0) rotate(-10deg); transition: transform .7s var(--back); }
+  #gift.open .gcard { transform: translate(-50%, -62%) scale(1) rotate(-2deg); transition-delay: .25s; }
+  .gcard .tier { display: inline-block; padding: 6px 20px; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); font: 900 24px var(--title); letter-spacing: .1em; }
+  .gcard .gtxt { margin-top: 18px; font: 900 50px/1.3 var(--title); }
+  .gcard .gto { margin-top: 16px; font-size: 22px; font-weight: 700; opacity: .6; }
+  .gcard.rare { background: var(--blue); }
+  .gcard.legend { background: var(--yellow); animation: legend 1.2s ease-in-out infinite; }
+  .gcard.legend .tier { background: var(--coral); color: #fff; }
+  @keyframes legend { 50% { box-shadow: 10px 10px 0 var(--ink), 0 0 60px 20px rgba(248,189,59,.7); } }
+  .seat .gf { position: absolute; top: -12px; left: -14px; width: 36px; height: 36px; display: none; }
+  .seat.gifted .gf { display: block; }
+
+  /* 名单设置 */
+  #setup { position: absolute; inset: 0; z-index: 40; display: none; place-items: center; background: rgba(23,68,59,.55); }
+  #setup.on { display: grid; }
+  .sbox { width: 1720px; padding: 44px 52px 40px; border: 4px solid var(--ink); border-radius: 36px; background: var(--card); box-shadow: 12px 12px 0 var(--ink); }
+  .sbox h2 { font: 900 60px var(--title); }
+  .sbox h2 em { font-style: normal; color: var(--coral); }
+  .scols { margin-top: 24px; display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 36px; }
+  #gifts { height: 386px; font-size: 21px; line-height: 1.6; }
+  .sl { font-size: 22px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; white-space: nowrap; }
+  .sl small { font-weight: 500; opacity: .6; font-size: 19px; }
+  textarea, .sbox input[type=text] { width: 100%; border: 3px solid var(--ink); border-radius: 18px; background: #fff; font: 500 26px/1.55 var(--body); color: var(--ink); padding: 14px 20px; outline: none; resize: none; }
+  textarea:focus, .sbox input[type=text]:focus { box-shadow: 0 0 0 4px rgba(248,189,59,.6); }
+  #names { height: 386px; }
+  #custom { height: 150px; margin-top: 12px; font-size: 22px; display: none; }
+  #custom.on { display: block; }
+  .opt { margin-top: 18px; }
+  .opt:first-child { margin-top: 0; }
+  .pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pills button { height: 50px; padding: 0 20px; border: 3px solid var(--ink); border-radius: 25px; background: var(--card); font-size: 21px; font-weight: 700; cursor: pointer; }
+  .pills button.on { background: var(--ink); color: var(--card); }
+  .toggles { display: flex; gap: 26px; margin-top: 18px; font-size: 22px; font-weight: 700; }
+  .toggles label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .toggles input { width: 26px; height: 26px; accent-color: var(--coral); }
+  .sfoot { margin-top: 28px; display: flex; align-items: center; gap: 24px; }
+  .sfoot .big { flex: 1; }
+  .sfoot .hint { font-size: 19px; opacity: .6; line-height: 1.5; }
+  .sfoot .reset { flex: 0 0 auto; height: 96px; padding: 0 26px; font-size: 22px; display: none; }
+  .sfoot.live .reset { display: block; }
+  #count { color: var(--coral); }
+</style>
+</head>
+<body>
+<div id="app"><div id="world">
+  <div class="sun"></div>
+  <div class="head">
+    <div class="chip"><i></i><span id="event"></span></div>
+    <h1>烫手山芋<em>接龙</em></h1>
+  </div>
+
+  <svg id="table" viewBox="0 0 1200 1080">
+    <defs>
+      <mask id="fuseMask"><circle id="fuseCut" cx="600" cy="600" r="292" fill="none" stroke="#fff" stroke-width="26" transform="rotate(-90 600 600)"/></mask>
+    </defs>
+    <circle cx="612" cy="614" r="262" fill="#17443b"/>
+    <circle cx="600" cy="600" r="262" fill="#1f5a4e" stroke="#17443b" stroke-width="6"/>
+    <circle cx="600" cy="600" r="226" fill="none" stroke="rgba(255,253,248,.16)" stroke-width="3" stroke-dasharray="4 12"/>
+    <circle cx="600" cy="600" r="292" fill="none" stroke="rgba(23,68,59,.18)" stroke-width="5" stroke-dasharray="3 9"/>
+    <g mask="url(#fuseMask)">
+      <circle cx="600" cy="600" r="292" fill="none" stroke="#17443b" stroke-width="14"/>
+      <circle cx="600" cy="600" r="292" fill="none" stroke="#e2b071" stroke-width="8"/>
+      <circle cx="600" cy="600" r="292" fill="none" stroke="#b9814a" stroke-width="8" stroke-dasharray="6 9"/>
+    </g>
+    <g id="links"></g>
+    <g id="spark" opacity="0">
+      <circle r="26" fill="rgba(248,189,59,.35)"/>
+      <g class="rays" stroke="#ff6456" stroke-width="5" stroke-linecap="round">
+        <path d="M0 -26 V-14 M0 14 V26 M-26 0 H-14 M14 0 H26 M-18 -18 L-10 -10 M10 10 L18 18 M-18 18 L-10 10 M10 -10 L18 -18"/>
+      </g>
+      <circle r="10" fill="#ffe08a" stroke="#17443b" stroke-width="3"/>
+    </g>
+  </svg>
+  <div class="tablehint" id="hint">按「开始」，山芋会随机点名</div>
+  <div id="seats"></div>
+
+  <div id="potato" data-mood="calm">
+    <svg viewBox="0 0 240 220" aria-hidden="true">
+      <g class="flames">
+        <path class="fl fl1" d="M78 74 C62 50 72 28 84 8 C92 30 106 48 94 74 Z" fill="#ff6456" stroke="#17443b" stroke-width="4" stroke-linejoin="round"/>
+        <path class="fl fl3" d="M146 72 C136 48 148 28 158 10 C168 32 180 50 164 72 Z" fill="#ff6456" stroke="#17443b" stroke-width="4" stroke-linejoin="round"/>
+        <path class="fl fl2" d="M106 70 C88 38 104 12 122 -16 C138 12 154 40 136 70 Z" fill="#ff8a70" stroke="#17443b" stroke-width="4" stroke-linejoin="round"/>
+        <path class="fl fl2" d="M112 70 C104 52 112 36 121 20 C130 36 138 52 130 70 Z" fill="#ffe08a"/>
+      </g>
+      <ellipse cx="128" cy="204" rx="78" ry="10" fill="rgba(23,68,59,.18)"/>
+      <path class="body" d="M38 130 C30 82 76 50 126 52 C182 50 218 86 212 132 C206 178 162 200 118 198 C70 196 44 174 38 130 Z" stroke="#17443b" stroke-width="5"/>
+      <path d="M204 118 C206 162 172 190 122 192 C164 180 194 158 204 118 Z" fill="#dd9a4e"/>
+      <ellipse cx="94" cy="78" rx="30" ry="10" fill="#fff" opacity=".5" transform="rotate(-16 94 78)"/>
+      <g fill="#c98a45"><ellipse cx="62" cy="118" rx="5" ry="3.5"/><ellipse cx="186" cy="150" rx="6" ry="4"/><ellipse cx="170" cy="76" rx="4" ry="3"/><ellipse cx="80" cy="172" rx="4" ry="3"/></g>
+      <g class="soot" fill="#4a3324" opacity=".8"><ellipse cx="80" cy="96" rx="20" ry="9"/><ellipse cx="168" cy="166" rx="18" ry="8"/><ellipse cx="150" cy="70" rx="12" ry="6"/></g>
+      <ellipse cx="74" cy="146" rx="14" ry="8" fill="#ff6456" opacity=".45"/>
+      <ellipse cx="178" cy="142" rx="14" ry="8" fill="#ff6456" opacity=".45"/>
+      <path class="brow bl" d="M80 84 Q96 76 112 84" fill="none" stroke="#17443b" stroke-width="5" stroke-linecap="round"/>
+      <path class="brow br" d="M138 80 Q154 72 170 80" fill="none" stroke="#17443b" stroke-width="5" stroke-linecap="round"/>
+      <g class="eyes">
+        <ellipse cx="98" cy="112" rx="17" ry="20" fill="#fff" stroke="#17443b" stroke-width="4"/>
+        <ellipse cx="152" cy="108" rx="17" ry="20" fill="#fff" stroke="#17443b" stroke-width="4"/>
+        <g id="pupils">
+          <g class="pp"><circle cx="98" cy="114" r="9" fill="#17443b"/><circle cx="95" cy="110" r="3" fill="#fff"/></g>
+          <g class="pp"><circle cx="152" cy="110" r="9" fill="#17443b"/><circle cx="149" cy="106" r="3" fill="#fff"/></g>
+        </g>
+      </g>
+      <g class="happyeye" fill="none" stroke="#17443b" stroke-width="5" stroke-linecap="round"><path d="M84 114 Q98 98 112 114"/><path d="M138 110 Q152 94 166 110"/></g>
+      <path class="m m-smile" d="M106 148 Q125 166 146 148" fill="none" stroke="#17443b" stroke-width="5" stroke-linecap="round"/>
+      <path class="m m-grin" d="M102 144 Q125 182 150 144 Z" fill="#17443b" stroke="#17443b" stroke-width="4" stroke-linejoin="round"/>
+      <path class="m m-worry" d="M104 158 Q111 150 118 158 T132 158 T146 156" fill="none" stroke="#17443b" stroke-width="5" stroke-linecap="round"/>
+      <g class="m m-scream"><ellipse cx="125" cy="160" rx="14" ry="18" fill="#17443b"/><ellipse cx="125" cy="170" rx="8" ry="6" fill="#ff6456"/></g>
+      <ellipse class="m m-o" cx="125" cy="158" rx="8" ry="9" fill="#17443b"/>
+      <path class="sw sw1" d="M200 60 C193 74 191 81 200 86 C209 81 207 74 200 60 Z" fill="#8cc6f0" stroke="#17443b" stroke-width="3"/>
+      <path class="sw sw2" d="M44 82 C38 94 36 100 44 104 C52 100 50 94 44 82 Z" fill="#8cc6f0" stroke="#17443b" stroke-width="3"/>
+    </svg>
+    <div class="puff"></div><div class="puff"></div><div class="puff"></div>
+  </div>
+
+  <div id="kaboom"><svg viewBox="0 0 460 460"><polygon id="star" fill="#f8bd3b" stroke="#17443b" stroke-width="6" stroke-linejoin="round"/></svg><span>炸了！</span></div>
+  <div id="gift">
+    <div class="rays"></div>
+    <div class="gt"><div class="chip"><i></i>说完有奖 · 随机惊喜</div><h2><em id="gName"></em> 的盲盒</h2></div>
+    <div class="gbox" id="gbox">
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <ellipse cx="150" cy="282" rx="110" ry="12" fill="rgba(23,68,59,.18)"/>
+        <rect x="62" y="140" width="176" height="132" rx="12" fill="#ff6456" stroke="#17443b" stroke-width="5"/>
+        <rect x="62" y="140" width="176" height="26" fill="#17443b" opacity=".14"/>
+        <rect x="134" y="140" width="32" height="132" fill="#f8bd3b" stroke="#17443b" stroke-width="4"/>
+        <text x="98" y="232" font-family="AliBlack, sans-serif" font-size="56" font-weight="900" fill="#fffdf8" text-anchor="middle">?</text>
+        <text x="202" y="232" font-family="AliBlack, sans-serif" font-size="56" font-weight="900" fill="#fffdf8" text-anchor="middle">?</text>
+        <g id="lid">
+          <path d="M150 106 C118 62 86 74 104 104 Z" fill="#f8bd3b" stroke="#17443b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M150 106 C182 62 214 74 196 104 Z" fill="#f8bd3b" stroke="#17443b" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="46" y="102" width="208" height="46" rx="12" fill="#ff6456" stroke="#17443b" stroke-width="5"/>
+          <rect x="134" y="102" width="32" height="46" fill="#f8bd3b" stroke="#17443b" stroke-width="4"/>
+          <circle cx="150" cy="104" r="12" fill="#f8bd3b" stroke="#17443b" stroke-width="4"/>
+        </g>
+      </svg>
+    </div>
+    <div class="ghint">按 Enter 或点盒子，打开！</div>
+    <div class="gcard" id="gcard"><div class="tier" id="gTier">普通</div><div class="gtxt" id="gTxt"></div><div class="gto" id="gTo"></div></div>
+  </div>
+
+  <div id="fin"><h3>全员接龙完成</h3><div class="stats"><div><b id="fN">0</b>位发言</div><div><b id="fT">0:00</b>总时长</div><div><b id="fB">0</b>次被炸</div></div></div>
+
+  <div id="panel">
+    <div class="ptop">
+      <div class="prog" id="prog">准备开桌</div>
+      <div class="tools"><button class="tb" id="bNames">名单 · 题库</button><button class="tb" id="bSound">声音开</button><button class="tb" id="bFull">全屏</button></div>
+    </div>
+    <div class="whobox"><div class="lab">现在轮到</div><div id="who" class="wait">等山芋点名…</div></div>
+    <div class="trow">
+      <div id="clock">1:30</div>
+      <div class="heat">
+        <div class="top"><span>山芋温度</span><b id="heatTxt">常温</b></div>
+        <div class="meter"><i id="heatBar"></i></div>
+        <div id="status">准备好了就按「开始」</div>
+      </div>
+    </div>
+    <div class="qcard" id="qcard">
+      <div class="qh"><span id="pack">聊聊这个</span><button class="tb" id="bQ">换一题 Q</button></div>
+      <div id="q"></div>
+      <div id="twist"><b></b><span></span></div>
+    </div>
+    <div class="acts">
+      <button class="big" id="bMain">开始！</button>
+      <div class="row2" id="row2"></div>
+    </div>
+    <div class="reacts" id="reacts"><span class="lab">观众</span></div>
+    <div class="chain"><div class="lab">接龙链</div><div id="chain"><span class="empty">还没开始</span></div></div>
+    <div class="credit">YAL · 小圆AI素养教育　|　Enter 主按钮 · 空格 暂停 · Q 换题 · 1–4 互动</div>
+  </div>
+
+  <div id="flash"></div>
+  <canvas id="fx" width="1920" height="1080" style="position:absolute;inset:0;z-index:20;pointer-events:none"></canvas>
+</div>
+
+  <div id="setup">
+    <div class="sbox">
+      <h2>今天谁<em>上桌</em>？</h2>
+      <div class="scols">
+        <div>
+          <div class="sl">名单 <small>一行一个或用逗号隔开 · 共 <b id="count">0</b> 人</small></div>
+          <textarea id="names" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <div class="opt"><div class="sl">活动名 <small>显示在左上角</small></div><input type="text" id="evt" maxlength="30"></div>
+          <div class="opt"><div class="sl">题库</div><div class="pills" id="packs"></div><textarea id="custom" spellcheck="false" placeholder="一行一个问题"></textarea></div>
+          <div class="opt"><div class="sl">每人时长</div><div class="pills" id="durs"></div></div>
+          <div class="opt"><div class="sl">谁点下一位</div><div class="pills" id="modes"></div></div>
+          <div class="toggles"><label><input type="checkbox" id="gfOn"> 说完开盲盒</label><label><input type="checkbox" id="tw"> 惊喜卡</label><label><input type="checkbox" id="sh"> 打乱座位</label></div>
+        </div>
+        <div>
+          <div class="sl">盲盒奖池 <small>一行一个 · ★ 稀有 · ★★ 传说</small></div>
+          <textarea id="gifts" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="sfoot"><button class="big" id="bGo">开桌！</button><button class="b2 reset" id="bReset">清空进度，重新开一局</button><div class="hint" id="sHint">浏览器会记住这次的名单和设置<br>Esc 关闭</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const inFrame = window.parent && window.parent !== window;
+
+  // ── 自适应缩放：在任何窗口里都保持 16:9 画面 ──
+  const app = $('app'), world = $('world'); let SC = 1, OX = 0, OY = 0;
+  function fit() { SC = Math.min(innerWidth / 1920, innerHeight / 1080); OX = (innerWidth - 1920 * SC) / 2; OY = (innerHeight - 1080 * SC) / 2; app.style.transform = 'translate(' + OX + 'px,' + OY + 'px) scale(' + SC + ')'; }
+  addEventListener('resize', fit); fit();
+
+  // ── 内容 ──
+  const DEFAULT_NAMES = ['阿杰', '小雨', 'Leo', 'Momo', '可乐', '晴天', 'Amy', '大白'];
+  const PACKS = {
+    tea: { name: '茶话会', q: ['这段时间有什么改变？以前不会的，现在会了？', '思路、习惯、心法上，哪一点变化最大？', '我想对 ___ 说（主持人 / 群里的伙伴 / 自己）', '我的一次实践分享：成功、失败都可以', '我想对新加入的伙伴说：___', '哪里卡住了？什么挡住了你学习和实践？'] },
+    ice: { name: '破冰', q: ['用三个词介绍自己', '最近让你开心的一件小事', '你有什么别人想不到的隐藏技能？', '最近常用的一个 App 或 AI 工具', '小时候的梦想职业是什么？', '如果明天放假一天，你会怎么过？', '今天来到这里，你最期待什么？', '最近在追的一部剧、一本书或一个播客'] },
+    class: { name: '课堂', q: ['今天这节课，你记住的一个关键词', '用自己的话解释一个今天学的概念', '还有哪里不太懂？说出来大家一起想', '举一个生活里的例子', '如果要讲给同桌听，你会怎么讲？', '今天学的东西，可以用在哪里？'] },
+    retro: { name: '会议复盘', q: ['这周最有进展的一件事', '遇到的一个卡点', '需要谁帮一把？', '下周最重要的一件事', '想感谢的一个人', '一个可以做得更好的地方'] },
+    custom: { name: '自定义', q: [] }
+  };
+  const TWISTS = [
+    { t: '闪电回合', d: '这一轮只有 45 秒', fx: () => { leftMs = Math.min(leftMs, 45000); turnMs = leftMs; } },
+    { t: '加时福利', d: '这一轮多送 30 秒', fx: () => { leftMs += 30000; turnMs = leftMs; } },
+    { t: '三个词', d: '先用三个词概括，再展开' },
+    { t: '场外援助', d: '可以请一位伙伴帮你补一句' },
+    { t: '一句话版', d: '先用一句话说完重点' },
+    { t: '反问时间', d: '说完向下一位提一个问题' },
+    { t: '全场点赞', d: '说完请大家一起鼓掌' },
+    { t: '免死金牌', d: '可以把题目换成你想聊的' }
+  ];
+  const COLORS = ['#ffe08a', '#f8bd3b', '#7fd8b4', '#8cc6f0', '#d7c8f2', '#c9e27a'];  // 头像底色不用红/粉，人名不压红
+  const REACTS = [
+    { k: '1', t: '掌声', c: '#f8bd3b', w: ['掌声！', '啪啪啪', '鼓掌'], s: 'clap' },
+    { k: '2', t: '哈哈', c: '#8cc6f0', w: ['哈哈哈', '笑死', '哈哈'], s: 'haha' },
+    { k: '3', t: '好棒', c: '#7fd8b4', w: ['好棒！', '厉害', '学到了'], s: 'yay' },
+    { k: '4', t: '抱抱', c: '#ff8a70', w: ['抱抱', '懂你', '加油'], s: 'hug' }
+  ];
+  const DURS = [[30, '30 秒'], [60, '1 分钟'], [90, '1 分半'], [120, '2 分钟'], [180, '3 分钟']];
+  const MODES = [['chain', '上一位点名'], ['random', '全部随机']];
+  const KEY = 'yal-potato-tpl';
+  const GIFTS = [
+    '称号：今晚最真诚发言', '称号：AI 觉察达人', '称号：Prompt 魔法师', '称号：Bug 终结者', '称号：知识库园丁',
+    '全场为你鼓掌 10 秒', '获得主持人一句专属彩虹屁', '今晚合影站 C 位', '下一位的话题由你来出',
+    '明日 AI 运势：大吉 · 宜 vibe coding，忌 rm -rf', '明日 AI 运势：上上签 · 宜先写 PRD，忌一句话需求', '明日 AI 运势：吉 · 宜让 AI 先写测试',
+    '★ 免死金牌：下次点名可以跳过一次', '★ 指定任意一位伙伴回答你一个问题', '★ 闪卡称号：Skill 收藏家',
+    '★★ 神秘大奖：会后找主持人兑换一个小惊喜', '★★ 传说称号：今日 AI Native'
+  ];
+  const DEF = { names: DEFAULT_NAMES, dur: 90, shuffle: true, twists: true, mode: 'chain', pack: 'tea', custom: [], event: '茶话会 · 圆桌接龙', giftOn: true, gifts: GIFTS };
+  let S = Object.assign({}, DEF, load() || {});
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (_) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
+  function parseList(t, splitSpace) { const lines = t.split(/[\n,，、;；]+/); const parts = splitSpace && lines.length === 1 ? lines[0].split(/\s+/) : lines; return parts.map(s => s.trim()).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i); }
+  function initial(n) { const m = n.match(/^[A-Za-z]+/); return m ? m[0].slice(0, 2).replace(/^./, c => c.toUpperCase()) : n.charAt(0); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function questions() { const p = PACKS[S.pack] || PACKS.tea; const q = S.pack === 'custom' ? S.custom : p.q; return q.length ? q : PACKS.tea.q; }
+
+  // ── 音效（浏览器合成，不需要音频文件）──
+  let ac = null, soundOn = true;
+  function A() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+  function tone(f, d, type, vol, slideTo, delay) {
+    if (!soundOn || !A()) return; const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .05);
+  }
+  function noise(d, f0, f1, vol, delay, q) {
+    if (!soundOn || !A()) return; const t = ac.currentTime + (delay || 0), n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(); s.buffer = b; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q || 1.2;
+    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d);
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .5, t + Math.min(.02, d * .3)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    s.connect(bp).connect(g).connect(ac.destination); s.start(t);
+  }
+  const sfx = {
+    tick: () => tone(1300, .045, 'square', .06),
+    land: () => { tone(523, .4, 'triangle', .22); tone(659, .4, 'triangle', .2, 0, .08); tone(1046, .8, 'sine', .18, 0, .16); },
+    whoosh: () => noise(.7, 300, 3500, .4),
+    beep: () => tone(900, .09, 'square', .09),
+    boom: () => { noise(1.4, 900, 60, .9, 0, .7); tone(110, 1.1, 'sine', .55, 32); tone(70, .9, 'square', .12, 30); },
+    pick: () => tone(700, .08, 'sine', .15),
+    flip: () => noise(.12, 2500, 1200, .25),
+    twist: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .25, 'square', .06, 0, i * .05)); },
+    fanfare: () => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, i > 3 ? .9 : .3, 'triangle', .18, 0, i * .12)); },
+    clap: () => { for (let i = 0; i < 46; i++) noise(.05, 2200 + Math.random() * 1800, 1400, .22, Math.random() * 1.3, 2); },
+    haha: () => { [620, 560, 640, 570, 660, 580].forEach((f, i) => tone(f, .09, 'triangle', .16, f * .8, i * .13)); },
+    yay: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .35, 'sine', .15, 0, i * .07)); },
+    hug: () => { [392, 494, 587].forEach(f => tone(f, 1.2, 'sine', .1)); }
+  };
+
+  // ── 粒子 ──
+  const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = null;
+  function add(p) { parts.push(p); if (!raf) raf = requestAnimationFrame(step); }
+  function embers(x, y, n, spread) { for (let i = 0; i < n; i++) add({ k: 'e', x: x + (Math.random() - .5) * (spread || 40), y: y + (Math.random() - .5) * 20, vx: (Math.random() - .5) * 3, vy: -1 - Math.random() * 3.5, life: 1, decay: .014 + Math.random() * .02, r: 3 + Math.random() * 5, col: Math.random() < .5 ? '255,100,86' : '248,189,59' }); }
+  function sparks(x, y, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 4; add({ k: 'e', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, life: 1, decay: .05 + Math.random() * .05, r: 2 + Math.random() * 2.5, col: Math.random() < .6 ? '248,189,59' : '255,100,86' }); } }
+  function fries(x, y, n) { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 9 + Math.random() * 13; add({ k: 'f', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: .008 + Math.random() * .006, w: 11, h: 34 + Math.random() * 20, rot: Math.random() * 6, vr: (Math.random() - .5) * .3 }); } }
+  function confetti() { const cols = ['#f8bd3b', '#ff6456', '#7fd8b4', '#8cc6f0', '#fffdf8']; for (let s = 0; s < 2; s++) for (let i = 0; i < 150; i++) { const L = s === 0; add({ k: 'c', x: L ? 40 : 1880, y: 1070, vx: (L ? 1 : -1) * (5 + Math.random() * 13), vy: -(17 + Math.random() * 16), life: 1, decay: .0045 + Math.random() * .004, w: 12 + Math.random() * 12, h: 7 + Math.random() * 8, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, col: cols[i % cols.length] }); } }
+  function step() {
+    cx.clearRect(0, 0, 1920, 1080);
+    for (const p of parts) {
+      p.life -= p.decay; if (p.life <= 0) continue; p.x += p.vx; p.y += p.vy;
+      if (p.k === 'e') { p.vy -= .02; cx.fillStyle = 'rgba(' + p.col + ',' + p.life + ')'; cx.beginPath(); cx.arc(p.x, p.y, Math.max(.1, p.r * p.life), 0, 7); cx.fill(); }
+      else if (p.k === 'f') { p.vy += .55; p.vx *= .99; p.rot += p.vr; cx.save(); cx.globalAlpha = Math.min(1, p.life * 2.5); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = '#ffd36b'; cx.strokeStyle = '#17443b'; cx.lineWidth = 3; cx.beginPath(); cx.rect(-p.w / 2, -p.h / 2, p.w, p.h); cx.fill(); cx.stroke(); cx.restore(); }
+      else { p.vy += .42; p.vx *= .985; p.rot += p.vr; const sy = Math.abs(Math.cos(p.rot * 2)); cx.save(); cx.globalAlpha = Math.min(1, p.life * 2); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.col; cx.fillRect(-p.w / 2, -p.h / 2 * sy, p.w, p.h * sy + 1); cx.restore(); }
+    }
+    parts = parts.filter(p => p.life > 0);
+    raf = parts.length ? requestAnimationFrame(step) : (cx.clearRect(0, 0, 1920, 1080), null);
+  }
+
+  // ── 状态 ──
+  const C = { x: 600, y: 600 }, FUSE_R = 292, CIRC = 2 * Math.PI * FUSE_R;
+  let seats = [], order = [], cur = -1, phase = 'idle';
+  let leftMs = 0, turnMs = 1, running = false, ended = false, burntTurn = false, booms = 0, t0 = 0, lastTwist = -1;
+  let heat = .2, finEl = 0;
+
+  // ── 山芋 ──
+  const P = $('potato'); let pos = { x: C.x, y: C.y, s: 1.3, r: 0 };
+  function placePotato(x, y, s, r, mode) {
+    P.classList.remove('hop', 'home'); if (mode) P.classList.add(mode);
+    pos = { x, y, s, r: r || 0 };
+    P.style.transform = 'translate(' + (x - 120) + 'px,' + (y - 110) + 'px) rotate(' + pos.r + 'deg) scale(' + s + ')';
+  }
+  function seatSpot(i) { const st = seats[i]; const k = 165; return { x: st.x - Math.cos(st.a) * k, y: st.y - Math.sin(st.a) * k }; }
+  function look(tx, ty) { const dx = tx - pos.x, dy = ty - (pos.y - 10), d = Math.hypot(dx, dy) || 1, k = Math.min(7, d / 25); $('pupils').setAttribute('transform', 'translate(' + (dx / d * k).toFixed(1) + ' ' + (dy / d * k).toFixed(1) + ')'); }
+  function mood(m) { if (P.dataset.mood !== m) P.dataset.mood = m; P.classList.toggle('panic', m === 'panic'); }
+  function setHeat(h) { heat = h; P.style.setProperty('--heat', h.toFixed(3)); }
+  app.addEventListener('mousemove', (e) => { if (phase === 'idle' || phase === 'picking' || phase === 'finished') look((e.clientX - OX) / SC, (e.clientY - OY) / SC); });
+  function flyTo(i, done) {
+    const to = seatSpot(i), from = { x: pos.x, y: pos.y };
+    const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    const ctl = { x: mid.x + (C.x - mid.x) * .5, y: mid.y + (C.y - mid.y) * .5 - 260 };
+    const T = 1000, ts = performance.now(), r0 = pos.r; sfx.whoosh(); mood('panic'); look(seats[i].x, seats[i].y);
+    const tick = (now) => {
+      const t = Math.min(1, (now - ts) / T), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const x = (1 - e) * (1 - e) * from.x + 2 * (1 - e) * e * ctl.x + e * e * to.x;
+      const y = (1 - e) * (1 - e) * from.y + 2 * (1 - e) * e * ctl.y + e * e * to.y;
+      placePotato(x, y, .72 + Math.sin(e * Math.PI) * .5, r0 + e * 720);
+      if (Math.random() < .8) embers(x, y, 2, 40);
+      if (t < 1) requestAnimationFrame(tick); else { placePotato(to.x, to.y, .72, 0); embers(to.x, to.y, 30, 90); done && done(); }
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // ── 座位 ──
+  // 按 seats 数组（name/state/burnt/gift/color）重新摆座位、画接龙线；不动进度
+  function layoutSeats() {
+    const box = $('seats'); box.innerHTML = ''; $('links').innerHTML = '';
+    const n = seats.length, R = n > 18 ? 392 : 372, zoom = n > 26 ? .66 : n > 18 ? .8 : 1;
+    seats.forEach((st, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n, x = C.x + Math.cos(a) * R, y = C.y + Math.sin(a) * R;
+      const el = document.createElement('div'); el.className = 'seat';
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--c', st.color); el.style.setProperty('--dl', (-i * .13) + 's');
+      el.innerHTML = '<div class="in" style="zoom:' + zoom + '"><div class="av">' + esc(initial(st.name)) + '<span class="no"></span><span class="gf"><svg viewBox="0 0 36 36"><rect x="5" y="15" width="26" height="17" rx="3" fill="#ff6456" stroke="#17443b" stroke-width="3"/><rect x="3" y="10" width="30" height="7" rx="2" fill="#ff6456" stroke="#17443b" stroke-width="3"/><rect x="15" y="10" width="6" height="22" fill="#f8bd3b" stroke="#17443b" stroke-width="2"/></svg></span><span class="burn"><svg viewBox="0 0 40 40"><path d="M20 2 C10 14 6 20 8 28 C10 36 30 38 32 28 C34 20 28 16 26 8 C24 14 22 16 20 2 Z" fill="#ff6456" stroke="#17443b" stroke-width="3" stroke-linejoin="round"/><path d="M20 20 C16 25 16 30 20 32 C24 30 24 25 20 20 Z" fill="#ffe08a"/></svg><b></b></span></div><div class="nm">' + esc(st.name) + '</div></div>';
+      el.addEventListener('click', () => onSeat(i));
+      box.appendChild(el);
+      Object.assign(st, { el, a, x, y });
+    });
+    for (let k = 1; k < order.length; k++) addLink(order[k - 1], order[k], true);
+  }
+  function buildSeats() {
+    let names = S.names.slice();
+    if (S.shuffle) names = names.map(n => [Math.random(), n]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    order = []; cur = -1;
+    seats = names.map((name, i) => ({ name, state: '', burnt: 0, gift: '', color: COLORS[i % COLORS.length] }));
+    layoutSeats();
+    giftBag = []; $('gift').classList.remove('on', 'open', 'shaking');
+    order = []; cur = -1; phase = 'idle'; booms = 0; t0 = 0; running = false; ended = false; burntTurn = false;
+    $('fin').classList.remove('on'); $('twist').classList.remove('on');
+    placePotato(C.x, C.y, 1.3, 0, 'home'); setHeat(.2); mood('calm');
+    leftMs = turnMs = S.dur * 1000; drawTime(); who(null); newQuestion(true); renderChain(); ui();
+  }
+  function remaining() { return seats.map((s, i) => i).filter(i => !seats[i].state && i !== cur); }
+  function refreshSeats() {
+    seats.forEach((s, i) => {
+      const c = s.el.classList;
+      c.toggle('done', s.state === 'done'); c.toggle('skip', s.state === 'skip'); c.toggle('current', i === cur);
+      c.toggle('pickable', phase === 'picking' && !s.state && i !== cur); c.toggle('burnt', s.burnt > 0); c.toggle('gifted', !!s.gift); s.el.title = s.gift ? '盲盒：' + s.gift : '';
+      const k = order.indexOf(i); s.el.querySelector('.no').textContent = k >= 0 ? k + 1 : '';
+      s.el.querySelector('.burn b').textContent = s.burnt > 1 ? '×' + s.burnt : '';
+    });
+  }
+  function addLink(a, b, instant) {
+    const A1 = seats[a], B = seats[b];
+    const sx = A1.x - Math.cos(A1.a) * 60, sy = A1.y - Math.sin(A1.a) * 60, ex = B.x - Math.cos(B.a) * 60, ey = B.y - Math.sin(B.a) * 60;
+    const mx = (sx + ex) / 2, my = (sy + ey) / 2, qx = mx + (C.x - mx) * .45, qy = my + (C.y - my) * .45;
+    const ns = 'http://www.w3.org/2000/svg', p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', 'M' + sx + ' ' + sy + ' Q' + qx + ' ' + qy + ' ' + ex + ' ' + ey);
+    p.dataset.to = b; $('links').appendChild(p);
+    if (instant) { const d0 = document.createElementNS(ns, 'circle'); d0.setAttribute('cx', ex); d0.setAttribute('cy', ey); d0.setAttribute('r', 8); d0.dataset.to = b; $('links').appendChild(d0); return; }
+    const len = p.getTotalLength(); p.style.setProperty('--len', len); p.style.strokeDasharray = len; p.classList.add('new');
+    setTimeout(() => { p.classList.remove('new'); p.style.strokeDasharray = ''; }, 950);
+    const dot = document.createElementNS(ns, 'circle'); dot.setAttribute('cx', ex); dot.setAttribute('cy', ey); dot.setAttribute('r', 8); dot.dataset.to = b; $('links').appendChild(dot);
+  }
+  function dropLinksTo(b) { $('links').querySelectorAll('[data-to="' + b + '"]').forEach(e => e.remove()); }
+
+  // ── 点名：轮盘 ──
+  function roll(fromIdx) {
+    const cand = remaining(); if (!cand.length) return finish();
+    phase = 'rolling'; ui(); mood('warm');
+    const target = cand[Math.floor(Math.random() * cand.length)];
+    const ring = cand.slice().sort((a, b) => a - b);
+    let k = ring.findIndex(i => i > (fromIdx == null ? -1 : fromIdx)); if (k < 0) k = 0;
+    let steps = (cand.length <= 2 ? 3 : 2) * ring.length; while (ring[(k + steps) % ring.length] !== target) steps++;
+    let n = 0;
+    const hop = () => {
+      const i = ring[(k + n) % ring.length];
+      seats.forEach(s => s.el.classList.remove('hop')); seats[i].el.classList.add('hop');
+      const sp = seatSpot(i); placePotato(sp.x, sp.y, .72, n % 2 ? 10 : -10, 'hop'); look(seats[i].x, seats[i].y); sfx.tick();
+      if (n >= steps) { setTimeout(() => { seats[i].el.classList.remove('hop'); startSpeaker(i, fromIdx); }, 300); return; }
+      n++; setTimeout(hop, 55 + Math.pow(n / steps, 3) * 440);
+    };
+    hop();
+  }
+  function startSpeaker(i, fromIdx) {
+    if (cur >= 0 && !seats[cur].state) seats[cur].state = 'done';
+    const prev = order.length ? order[order.length - 1] : null;
+    cur = i; order.push(i); phase = 'speaking'; if (!t0) t0 = performance.now();
+    if (prev != null) addLink(prev, i);
+    sfx.land(); const sp = seatSpot(i); placePotato(sp.x, sp.y, .72, 0); look(seats[i].x, seats[i].y); embers(sp.x, sp.y, 40, 100);
+    leftMs = turnMs = S.dur * 1000; ended = false; burntTurn = false; running = true;
+    newQuestion(); maybeTwist();
+    drawTime(); who(seats[i].name, seats[i].color); renderChain(); ui();
+  }
+  function maybeTwist() {
+    const tw = $('twist'); tw.classList.remove('on');
+    if (!S.twists || order.length < 2 || Math.random() > .35) return;
+    let k; do { k = Math.floor(Math.random() * TWISTS.length); } while (k === lastTwist); lastTwist = k;
+    const T = TWISTS[k]; tw.querySelector('b').textContent = '惊喜卡 · ' + T.t; tw.querySelector('span').textContent = T.d;
+    if (T.fx) T.fx();
+    setTimeout(() => { tw.classList.add('on'); sfx.twist(); }, 700);
+  }
+
+  // ── 计时（引线）──
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(100, now - last); last = now;
+    if (phase === 'speaking' && running) {
+      const before = Math.ceil(leftMs / 1000); leftMs -= dt; const after = Math.ceil(leftMs / 1000);
+      if (after !== before) { if (after <= 10 && after > 0) sfx.beep(); drawTime(); saveGame(); }
+      if (leftMs <= 0 && !ended) { ended = true; explode(); }
+    }
+    drawFuse();
+    requestAnimationFrame(frame);
+  }
+  function drawFuse() {
+    const live = phase === 'speaking' || phase === 'picking';
+    const frac = live ? Math.max(0, Math.min(1, leftMs / turnMs)) : 1;
+    $('fuseCut').setAttribute('stroke-dasharray', (frac * CIRC).toFixed(1) + ' ' + CIRC.toFixed(1));
+    const sp = $('spark'), on = phase === 'speaking' && frac > 0;
+    sp.setAttribute('opacity', on ? 1 : 0);
+    if (on) {
+      const a = -Math.PI / 2 + frac * Math.PI * 2, x = C.x + Math.cos(a) * FUSE_R, y = C.y + Math.sin(a) * FUSE_R;
+      sp.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+      if (running && Math.random() < .6) sparks(x, y, 2);
+    }
+  }
+  function fmt(ms) { const neg = ms < 0, s = Math.ceil(Math.abs(ms) / 1000) - (neg ? 1 : 0), v = Math.max(0, s); return (neg ? '+' : '') + Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0'); }
+  function drawTime() {
+    const sec = Math.ceil(leftMs / 1000), live = phase === 'speaking' || phase === 'picking';
+    $('clock').textContent = fmt(leftMs);
+    $('clock').style.fontSize = leftMs > 0 ? '' : '76px';
+    $('clock').classList.toggle('hot', live && sec <= 10);
+    const h = live ? Math.min(1, .2 + .8 * (1 - Math.max(0, leftMs) / turnMs)) : .2;
+    setHeat(h); $('heatBar').style.width = (h * 100).toFixed(0) + '%';
+    $('heatTxt').textContent = burntTurn ? '已经炸了' : h < .4 ? '常温' : h < .6 ? '温热' : h < .8 ? '有点烫' : h < .95 ? '烫手了' : '要炸了！';
+    if (phase === 'speaking') mood(burntTurn ? 'burnt' : sec <= 10 ? 'panic' : h > .7 ? 'hot' : h > .45 ? 'warm' : 'calm');
+  }
+  function explode() {
+    burntTurn = true; booms++; seats[cur].burnt++; sfx.boom();
+    const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    world.classList.remove('quake'); void world.offsetWidth; world.classList.add('quake');
+    const k = $('kaboom'); k.style.left = Math.max(240, Math.min(960, pos.x)) + 'px'; k.style.top = Math.max(250, Math.min(830, pos.y - 40)) + 'px'; k.classList.remove('go'); void k.offsetWidth; k.classList.add('go');
+    fries(pos.x, pos.y, 46); embers(pos.x, pos.y, 70, 160);
+    drawTime(); refreshSeats();
+    $('status').innerHTML = '<b class="alert">炸成薯条了！</b>可以说完最后一句，再传出去';
+  }
+
+  // ── 交接 ──
+  function handoff() {
+    running = false; if (cur >= 0) seats[cur].state = 'done';
+    $('twist').classList.remove('on');
+    if (S.giftOn && cur >= 0) showGift(afterTurn); else afterTurn();
+  }
+  function afterTurn() {
+    if (!remaining().length) { refreshSeats(); return finish(); }
+    if (S.mode === 'random') return roll(cur);
+    phase = 'picking'; mood('happy'); renderChain(); ui(); drawTime();
+  }
+
+  // ── 惊喜盲盒 ──
+  let giftBag = [], giftOpen = false, giftBusy = false, giftNext = null;
+  function tierOf(t) { const m = t.match(/^(★★|★)\s*/); return { tier: m ? (m[1] === '★★' ? 'legend' : 'rare') : 'common', text: t.replace(/^(★★|★)\s*/, '') }; }
+  function drawGift() { if (!giftBag.length) giftBag = (S.gifts && S.gifts.length ? S.gifts : GIFTS).slice(); return tierOf(giftBag.splice(Math.floor(Math.random() * giftBag.length), 1)[0]); }
+  function showGift(next) {
+    phase = 'gift'; giftOpen = false; giftBusy = false; giftNext = next;
+    const g = $('gift'); g.classList.remove('open', 'shaking'); $('gName').textContent = seats[cur].name;
+    g.classList.add('on'); mood('happy'); setHeat(.2); ui();
+  }
+  function openGift() {
+    if (phase !== 'gift' || giftOpen) return; giftOpen = true; giftBusy = true; A();
+    const g = $('gift'), G = drawGift(); g.classList.add('shaking'); ui();
+    for (let i = 0; i < 10; i++) tone(260 + i * 70, .07, 'square', .05, 0, i * .08);
+    setTimeout(() => {
+      g.classList.remove('shaking'); g.classList.add('open');
+      $('gcard').className = 'gcard ' + G.tier;
+      $('gTier').textContent = G.tier === 'legend' ? '传说 ★★' : G.tier === 'rare' ? '稀有 ★' : '普通';
+      $('gTxt').textContent = G.text; $('gTxt').style.fontSize = G.text.length > 22 ? '36px' : G.text.length > 13 ? '42px' : '';
+      $('gTo').textContent = '送给 ' + seats[cur].name;
+      g.style.setProperty('--rayc', G.tier === 'legend' ? 'rgba(248,189,59,.8)' : G.tier === 'rare' ? 'rgba(140,198,240,.7)' : 'rgba(248,189,59,.42)');
+      seats[cur].gift = G.text; refreshSeats();
+      noise(.35, 4000, 700, .45); sfx.land(); embers(600, 600, 70, 260);
+      if (G.tier !== 'common') { sfx.fanfare(); confetti(); }
+      if (G.tier === 'legend') { setTimeout(confetti, 450); setTimeout(() => sfx.clap(), 300); }
+      setTimeout(() => { giftBusy = false; ui(); }, 700);
+    }, 900);
+  }
+  function closeGift() { if (giftBusy) return; $('gift').classList.remove('on', 'open'); const n = giftNext; giftNext = null; n && n(); }
+  $('gbox').onclick = () => openGift();
+  function onSeat(i) {
+    if (phase !== 'picking' || seats[i].state || i === cur) return;
+    sfx.pick(); const from = cur; phase = 'rolling'; ui();
+    flyTo(i, () => startSpeaker(i, from));
+  }
+  function skipCurrent() {
+    running = false;
+    if (cur >= 0) { seats[cur].state = 'skip'; order.pop(); dropLinksTo(cur); }
+    const from = cur; cur = -1; $('twist').classList.remove('on'); renderChain(); roll(from);
+  }
+  function finish() {
+    running = false; phase = 'finished'; cur = -1; mood('happy'); burntTurn = false; leftMs = turnMs = S.dur * 1000;
+    placePotato(C.x, C.y - 150, 1.1, 0, 'home'); setHeat(.2); who(null);
+    const el = finEl = t0 ? performance.now() - t0 : 0;
+    $('fN').textContent = order.length; $('fT').textContent = fmt(el).replace('+', ''); $('fB').textContent = booms;
+    $('fin').classList.add('on'); sfx.fanfare(); confetti(); renderChain(); ui(); drawTime();
+  }
+
+  // ── 题目 ──
+  let qIdx = -1;
+  function newQuestion(silent) {
+    const qs = questions(), card = $('qcard'); let k; do { k = Math.floor(Math.random() * qs.length); } while (qs.length > 1 && k === qIdx); qIdx = k;
+    $('pack').textContent = '聊聊这个 · ' + (PACKS[S.pack] || PACKS.tea).name;
+    if (silent) { $('q').textContent = qs[k]; return; }
+    card.classList.add('out'); sfx.flip();
+    setTimeout(() => { $('q').textContent = qs[k]; card.classList.remove('out'); }, 180);
+  }
+
+  // ── 面板 ──
+  function who(name, color) {
+    const w = $('who');
+    if (!name) { w.className = 'wait'; w.textContent = phase === 'finished' ? '圆满结束' : '等山芋点名…'; return; }
+    w.className = ''; void w.offsetWidth; w.className = 'pop';
+    w.innerHTML = '<span class="dot" style="background:' + color + '">' + esc(initial(name)) + '</span><span class="txt">' + esc(name) + '</span>';
+    w.querySelector('.txt').style.fontSize = name.length > 7 ? '64px' : name.length > 5 ? '80px' : '';
+  }
+  function renderChain() {
+    const box = $('chain'), total = seats.filter(s => s.state !== 'skip').length;
+    $('prog').innerHTML = phase === 'idle' && !order.length ? '准备开桌<small>' + seats.length + ' 人</small>' : '第 ' + order.length + ' 位<small>/ ' + total + '</small>';
+    if (!order.length) { box.innerHTML = '<span class="empty">还没开始</span>'; return; }
+    const show = order.slice(-11);
+    box.innerHTML = show.map(i => '<span class="ca" style="background:' + seats[i].color + '">' + esc(initial(seats[i].name)) + '</span>').join('') + '<span class="more">' + (order.length > 11 ? '…共 ' + order.length + ' 位' : order.length + ' 位已接') + '</span>';
+  }
+  function ui() {
+    const m = $('bMain'), r = $('row2'); m.disabled = phase === 'rolling' || (phase === 'gift' && giftBusy); r.innerHTML = '';
+    const b = (t, fn) => { const e = document.createElement('button'); e.className = 'b2'; e.textContent = t; e.onclick = fn; r.appendChild(e); };
+    const st = $('status'), hint = $('hint');
+    hint.style.opacity = phase === 'idle' ? 1 : 0;
+    if (phase === 'idle') { m.textContent = '开始！山芋随机点名'; st.textContent = '准备好了就按「开始」'; if (!order.length) b('换个座位', buildSeats); else b('+ 临时加人', addPeople); b('改名单 · 题库', openSetup); }
+    else if (phase === 'rolling') { m.textContent = '山芋飞行中…'; st.textContent = '山芋在找人…'; }
+    else if (phase === 'speaking') {
+      m.textContent = '说完了，传山芋 →';
+      if (!ended) st.textContent = running ? '引线在烧，越说越烫' : '已暂停';
+      b(running ? '暂停' : '继续', togglePause);
+      b('+30 秒', () => { leftMs += 30000; turnMs = Math.max(turnMs, leftMs); if (leftMs > 0 && ended) { ended = false; burntTurn = false; } drawTime(); ui(); });
+      b('TA 不在 · 跳过', skipCurrent);
+      b('+ 加人', addPeople);
+    }
+    else if (phase === 'picking') { m.textContent = '让山芋随机挑一位'; st.innerHTML = '请 <b>' + esc(seats[cur].name) + '</b> 点名下一位：点桌边的名字'; b('+ 临时加人', addPeople); }
+    else if (phase === 'gift') { m.textContent = !giftOpen ? '打开盲盒！' : giftBusy ? '开盒中…' : '收下，传山芋 →'; st.innerHTML = '给 <b>' + esc(seats[cur].name) + '</b> 的随机惊喜'; }
+    else if (phase === 'finished') { m.textContent = '再来一轮'; st.textContent = '全员接龙完成，谢谢大家！'; b('+ 临时加人', addPeople); b('改名单 · 题库', openSetup); }
+    refreshSeats(); saveGame();
+  }
+  function togglePause() { running = !running; ui(); }
+  $('bMain').onclick = () => {
+    A();
+    if (phase === 'idle') roll(null);
+    else if (phase === 'speaking') handoff();
+    else if (phase === 'picking') roll(cur);
+    else if (phase === 'gift') giftOpen ? closeGift() : openGift();
+    else if (phase === 'finished') buildSeats();
+  };
+  $('bQ').onclick = () => { A(); newQuestion(); };
+  $('bSound').onclick = () => { soundOn = !soundOn; $('bSound').textContent = soundOn ? '声音开' : '声音关'; };
+  if (inFrame) $('bFull').style.display = 'none';
+  $('bFull').onclick = toggleFull;
+  function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+
+  // 观众互动
+  REACTS.forEach(R => {
+    const e = document.createElement('button'); e.className = 'rb'; e.style.setProperty('--rc', R.c); e.innerHTML = R.t + '<kbd>' + R.k + '</kbd>';
+    e.onclick = () => react(R); $('reacts').appendChild(e);
+  });
+  function react(R) {
+    A(); sfx[R.s]();
+    for (let i = 0; i < 6; i++) setTimeout(() => {
+      const d = document.createElement('div'); d.className = 'rx'; d.textContent = R.w[i % R.w.length];
+      d.style.setProperty('--rc', R.c); d.style.setProperty('--fs', (i === 0 ? 64 : 34 + Math.random() * 18) + 'px');
+      d.style.setProperty('--r', ((Math.random() - .5) * 18).toFixed(1) + 'deg'); d.style.setProperty('--dx', ((Math.random() - .5) * 160).toFixed(0) + 'px');
+      d.style.left = (140 + Math.random() * 860) + 'px'; d.style.top = (720 + Math.random() * 200) + 'px';
+      world.appendChild(d); setTimeout(() => d.remove(), 2500);
+    }, i * 130);
+  }
+
+  // ── 设置 ──
+  function pills(id, list, val, onPick) {
+    const box = $(id); box.innerHTML = '';
+    list.forEach(([v, t]) => { const e = document.createElement('button'); e.textContent = t; e.classList.toggle('on', v === val); e.onclick = () => { box.querySelectorAll('button').forEach(x => x.classList.remove('on')); e.classList.add('on'); onPick(v); }; box.appendChild(e); });
+  }
+  let draft = {}, resumeAfterSetup = false;
+  function live() { return order.length > 0 || phase !== 'idle'; }
+  function openSetup() {
+    if (phase === 'rolling') return;   // 山芋飞行中不改名单
+    touched = true;
+    if (phase === 'speaking' && running) { running = false; resumeAfterSetup = true; ui(); }
+    const L = live();
+    $('bGo').textContent = L ? '保存，接着玩' : '开桌！';
+    $('bReset').textContent = '清空进度，重新开一局'; resetArmed = false;
+    document.querySelector('#setup .sfoot').classList.toggle('live', L);
+    $('sHint').innerHTML = L ? '新加的人会坐到桌边，已经说过的人和进度都保留<br>Esc 关闭' : '浏览器会记住这次的名单和设置<br>Esc 关闭';
+    draft = { dur: S.dur, mode: S.mode, pack: S.pack };
+    $('names').value = S.names.join('\n'); $('evt').value = S.event; $('custom').value = (S.custom || []).join('\n');
+    $('tw').checked = !!S.twists; $('sh').checked = !!S.shuffle; $('gfOn').checked = !!S.giftOn; $('gifts').value = (S.gifts || GIFTS).join('\n');
+    pills('packs', Object.keys(PACKS).map(k => [k, PACKS[k].name]), draft.pack, v => { draft.pack = v; $('custom').classList.toggle('on', v === 'custom'); });
+    $('custom').classList.toggle('on', draft.pack === 'custom');
+    pills('durs', DURS, draft.dur, v => draft.dur = v);
+    pills('modes', MODES, draft.mode, v => draft.mode = v);
+    count(); $('setup').classList.add('on'); hold(true); setTimeout(() => $('names').focus(), 60);
+  }
+  function closeSetup() {
+    $('setup').classList.remove('on'); hold(true);
+    if (resumeAfterSetup) { resumeAfterSetup = false; if (phase === 'speaking') { running = true; ui(); } }
+  }
+  function addPeople() {
+    openSetup(); if (!$('setup').classList.contains('on')) return;
+    const t = $('names'); if (t.value && !/\n$/.test(t.value)) t.value += '\n';
+    setTimeout(() => { t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.scrollTop = t.scrollHeight; }, 80);
+  }
+  // 进行中改名单：保留已发言/当前的人和全部进度，新名字坐到桌边
+  function mergeNames(list) {
+    const keep = [], map = {};
+    seats.forEach((st, i) => { if (list.includes(st.name) || st.state || i === cur || order.includes(i)) { map[i] = keep.length; keep.push(st); } });
+    const have = new Set(keep.map(x => x.name)), added = list.filter(n => !have.has(n));
+    added.forEach(n => keep.push({ name: n, state: '', burnt: 0, gift: '', color: COLORS[keep.length % COLORS.length] }));
+    seats = keep; order = order.map(i => map[i]); cur = cur >= 0 ? map[cur] : -1;
+    layoutSeats();
+    if (cur >= 0 && phase !== 'finished') { const sp = seatSpot(cur); placePotato(sp.x, sp.y, .72, 0); }
+    if (phase === 'finished' && remaining().length) {   // 结束后又来了人：回到待开始，接着点
+      phase = 'idle'; cur = -1; $('fin').classList.remove('on'); placePotato(C.x, C.y, 1.3, 0, 'home'); who(null);
+    }
+    return added;
+  }
+  function count() { $('count').textContent = parseList($('names').value, true).length; }
+  $('names').addEventListener('input', count);
+  $('bNames').onclick = openSetup;
+  $('setup').addEventListener('mousedown', (e) => { if (e.target.id === 'setup') closeSetup(); });
+  function readSetup() {
+    const list = parseList($('names').value, true); if (list.length < 2) { $('count').textContent = list.length + '（至少 2 人）'; return null; }
+    S.names = list; S.event = $('evt').value.trim() || DEF.event; S.custom = parseList($('custom').value, false);
+    S.dur = draft.dur; S.mode = draft.mode; S.pack = draft.pack; S.twists = $('tw').checked; S.shuffle = $('sh').checked;
+    S.giftOn = $('gfOn').checked; S.gifts = $('gifts').value.split('\n').map(x => x.trim()).filter(Boolean); if (!S.gifts.length) S.gifts = GIFTS.slice();
+    if (S.pack === 'custom' && !S.custom.length) S.pack = 'tea';
+    save(); return list;
+  }
+  $('bGo').onclick = () => {
+    const L = live(), list = readSetup(); if (!list) return;
+    closeSetup(); A(); applyEvent();
+    if (!L) return buildSeats();
+    const added = mergeNames(list); renderChain(); ui(); drawTime();
+    if (added.length) { $('status').innerHTML = '新上桌：<b>' + added.map(esc).join('、') + '</b>'; added.forEach(n => { const st = seats.find(x => x.name === n); st && embers(st.x, st.y, 24, 60); }); sfx.pick(); }
+  };
+  let resetArmed = false;
+  $('bReset').onclick = () => {
+    if (!resetArmed) { resetArmed = true; $('bReset').textContent = '再点一次，确认清空'; setTimeout(() => { resetArmed = false; $('bReset').textContent = '清空进度，重新开一局'; }, 3000); return; }
+    const list = readSetup(); if (!list) return;
+    resumeAfterSetup = false; closeSetup(); A(); applyEvent(); buildSeats();
+  };
+  function applyEvent() { $('event').textContent = S.event; }
+
+  // ── 进度存档：翻到别的页再回来，接着玩 ──
+  // 只有这一页被真正操作过才写入，避免概览墙里的缩略图把旧进度写回去
+  const GKEY = KEY + '-game'; let touched = false;
+  function saveGame() {
+    if (!touched) return;
+    try {
+      localStorage.setItem(GKEY, JSON.stringify({
+        v: 1, seats: seats.map(s => ({ name: s.name, state: s.state, burnt: s.burnt, gift: s.gift || '', color: s.color })),
+        order, cur, phase, leftMs, turnMs, ended, burntTurn, booms, el: t0 ? performance.now() - t0 : 0, finEl,
+        q: $('q').textContent, qIdx, giftBag, lastTwist
+      }));
+    } catch (_) {}
+  }
+  function restoreGame() {
+    let G = null; try { G = JSON.parse(localStorage.getItem(GKEY)); } catch (_) {}
+    if (!G || G.v !== 1 || !Array.isArray(G.seats) || G.seats.length < 2) return false;
+    seats = G.seats.map(s => ({ name: String(s.name), state: s.state || '', burnt: s.burnt || 0, gift: s.gift || '', color: s.color || COLORS[0] }));
+    order = (G.order || []).filter(i => i >= 0 && i < seats.length);
+    cur = G.cur >= 0 && G.cur < seats.length ? G.cur : -1;
+    layoutSeats();
+    booms = G.booms || 0; t0 = G.el ? performance.now() - G.el : 0; finEl = G.finEl || 0;
+    lastTwist = G.lastTwist == null ? -1 : G.lastTwist; giftBag = Array.isArray(G.giftBag) ? G.giftBag : []; qIdx = G.qIdx == null ? -1 : G.qIdx;
+    turnMs = G.turnMs || S.dur * 1000; leftMs = G.leftMs == null ? turnMs : G.leftMs; ended = !!G.ended; burntTurn = !!G.burntTurn; running = false;
+    $('pack').textContent = '聊聊这个 · ' + (PACKS[S.pack] || PACKS.tea).name; if (G.q) $('q').textContent = G.q; else newQuestion(true);
+    let ph = G.phase;
+    if (ph === 'rolling') ph = cur >= 0 ? (seats[cur].state ? 'picking' : 'speaking') : 'idle';
+    if (ph === 'gift' && cur >= 0 && seats[cur].gift) ph = 'picking';
+    if ((ph === 'picking' || ph === 'speaking' || ph === 'gift') && cur < 0) ph = 'idle';
+    if (ph === 'picking' && !remaining().length) ph = 'finished';
+    if (!['idle', 'speaking', 'picking', 'gift', 'finished'].includes(ph)) ph = 'idle';
+    phase = ph;
+    $('fin').classList.remove('on'); $('twist').classList.remove('on'); $('gift').classList.remove('on', 'open', 'shaking');
+    if (phase === 'finished') {
+      cur = -1; leftMs = turnMs = S.dur * 1000; placePotato(C.x, C.y - 150, 1.1, 0, 'home'); mood('happy'); who(null);
+      $('fN').textContent = order.length; $('fT').textContent = fmt(finEl).replace('+', ''); $('fB').textContent = booms; $('fin').classList.add('on');
+    } else if (phase === 'idle') {
+      placePotato(C.x, C.y, 1.3, 0, 'home'); mood('calm'); who(null);
+    } else {
+      const sp = seatSpot(cur); placePotato(sp.x, sp.y, .72, 0); look(seats[cur].x, seats[cur].y); who(seats[cur].name, seats[cur].color);
+      mood(phase === 'speaking' ? 'calm' : 'happy');
+    }
+    drawTime(); renderChain();
+    if (phase === 'gift') showGift(afterTurn); else ui();
+    if (phase === 'speaking') $('status').innerHTML = burntTurn ? '<b class="alert">炸成薯条了！</b>Enter 传山芋' : '已暂停 · 空格继续';
+    return true;
+  }
+  window.addEventListener('pagehide', saveGame);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { touched = true; }, true));
+
+  // ── 键盘 & 幻灯片外壳 ──
+  function hold(on) { if (inFrame) window.parent.postMessage({ type: 'deck-hold', on: !!on }, '*'); }
+  // 整页都是交互：一直保留焦点，翻页键由下面的 keydown 转发给外壳
+  window.addEventListener('load', () => hold(true));
+  function typing(t) { return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
+  document.addEventListener('keydown', (e) => {
+    const setupOn = $('setup').classList.contains('on');
+    if (e.key === 'Escape' && setupOn) { e.preventDefault(); closeSetup(); return; }
+    if (setupOn || typing(e.target)) return;
+    const R = REACTS.find(r => r.k === e.key);
+    if (R) { react(R); return; }
+    if (e.key === 'Enter') { e.preventDefault(); if (!$('bMain').disabled) $('bMain').click(); return; }
+    if (e.key === ' ') { e.preventDefault(); if (phase === 'speaking') togglePause(); return; }
+    if (e.key === 'q' || e.key === 'Q') { A(); newQuestion(); return; }
+    if ((e.key === 'f' || e.key === 'F') && !inFrame) { toggleFull(); return; }
+    if (inFrame && ['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) { e.preventDefault(); window.parent.postMessage({ type: 'deck-key', key: e.key }, '*'); }
+  });
+
+  // 爆炸星形
+  (function () { const pts = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, r = i % 2 ? 150 : 215 + (i % 4 === 0 ? 10 : -12); pts.push((230 + Math.cos(a) * r).toFixed(1) + ',' + (230 + Math.sin(a) * r).toFixed(1)); } $('star').setAttribute('points', pts.join(' ')); })();
+
+  // 测试钩子
+  window.__potato = { start: () => $('bMain').click(), state: () => ({ phase, cur, order: order.slice(), leftMs, booms }), pick: onSeat, finish, openSetup, setLeft: (s) => { leftMs = s * 1000; drawTime(); }, react: (k) => react(REACTS[k]), openGift, closeGift, addPeople, save: () => { touched = true; saveGame(); } };
+
+  applyEvent(); const resumed = restoreGame(); if (!resumed) buildSeats(); requestAnimationFrame(frame);
+  let firstVisit = true; try { firstVisit = !sessionStorage.getItem(KEY + '-seen'); sessionStorage.setItem(KEY + '-seen', '1'); } catch (_) {}
+  if (firstVisit && !(resumed && live())) setTimeout(() => { openSetup(); touched = false; }, 900);
+})();
+</script>
+
+<!-- 字体提示：电脑上没装模板字体时，左下角提醒一次；按任意键或点别处收起，点「不再提示」以后不再出现 -->
+<div id="fontHint" role="note">
+  <b>这台电脑还没装模板用的字体</b>
+  <span id="fontHintList"></span>
+  <span class="fh-note">现在先用系统字体显示，不影响使用。装好后刷新页面即可。</span>
+  <button type="button" id="fontHintOff">不再提示</button>
+</div>
+<style>
+  #fontHint { position: fixed; left: 20px; bottom: 20px; z-index: 99999; max-width: 440px; padding: 14px 16px; border-radius: 14px; background: #fff; color: #17443B; font: 14px/1.65 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.18); display: none; flex-direction: column; gap: 4px; text-align: left; }
+  #fontHint b { font-size: 15px; }
+  #fontHint a { color: #00906C; font-weight: 600; }
+  #fontHint .fh-note { color: #627E75; font-size: 13px; }
+  #fontHint button { align-self: flex-start; margin-top: 4px; border: 1px solid #D5E5DD; background: #fff; border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 12px; color: #627E75; cursor: pointer; }
+</style>
+<script>
+(function () {
+  var FONTS = [{"name": "阿里巴巴普惠体 3.0", "url": "https://www.alibabafonts.com/#/font", "tip": "下载「阿里巴巴普惠体 3.0」，装 55 Regular、65 Medium、85 Bold、115 Black 四个字重", "faces": [[400, ["Alibaba PuHuiTi 3 55 Regular", "Alibaba PuHuiTi 3.0 55 Regular", "AlibabaPuHuiTi_3_55_Regular", "AlibabaPuHuiTi-3-55-Regular", "Alibaba PuHuiTi", "AlibabaPuHuiTi-Regular"]], [700, ["Alibaba PuHuiTi 3 85 Bold", "Alibaba PuHuiTi 3.0 85 Bold", "AlibabaPuHuiTi_3_85_Bold", "AlibabaPuHuiTi-3-85-Bold", "Alibaba PuHuiTi Bold", "AlibabaPuHuiTi-Bold"]], [900, ["Alibaba PuHuiTi 3 115 Black", "Alibaba PuHuiTi 3.0 115 Black", "AlibabaPuHuiTi_3_115_Black", "AlibabaPuHuiTi-3-115-Black"]]]}];
+  var KEY = 'yal-font-hint-off';
+  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  if (!window.FontFace) return;
+  var n = 0;
+  function has(names, w) {
+    var src = names.map(function (x) { return 'local("' + x + '")'; }).join(', ');
+    return new FontFace('YALFontCheck' + (n++), src, { weight: String(w) }).load().then(function () { return true; }, function () { return false; });
+  }
+  Promise.all(FONTS.map(function (F) {
+    return Promise.all(F.faces.map(function (f) { return has(f[1], f[0]); }))
+      .then(function (ok) { return ok.every(Boolean) ? null : F; });
+  })).then(function (missing) {
+    missing = missing.filter(Boolean);
+    if (!missing.length) return;
+    var box = document.getElementById('fontHint'), list = document.getElementById('fontHintList');
+    list.innerHTML = missing.map(function (F) {
+      return '· <a href="' + F.url + '" target="_blank" rel="noopener">' + F.name + '</a>：' + F.tip;
+    }).join('<br>');
+    box.style.display = 'flex';
+    function hide() {
+      box.style.display = 'none';
+      document.removeEventListener('keydown', hide, true);
+      document.removeEventListener('pointerdown', outside, true);
+    }
+    function outside(e) { if (!box.contains(e.target)) hide(); }
+    document.addEventListener('keydown', hide, true);
+    document.addEventListener('pointerdown', outside, true);
+    document.getElementById('fontHintOff').onclick = function () {
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      hide();
+    };
+  });
+})();
+</script>
+</body>
+</html>

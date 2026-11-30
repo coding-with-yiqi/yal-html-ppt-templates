@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>内容页</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .head { position: absolute; left: 88px; top: 72px; right: 88px; }
+  .head .title { margin-top: 16px; }
+  .head .lead { margin-top: 18px; color: var(--muted); font-size: 32px; }
+  .cards { position: absolute; left: 88px; right: 88px; top: 380px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .card { padding: 44px 44px 48px; min-height: 440px; }
+  .card .n { font: 900 72px/1 var(--font-title); color: var(--green); }
+  .card h3 { margin-top: 22px; font: 900 46px/1.2 var(--font-title); color: var(--ink); }
+  .card p { margin-top: 18px; font-size: 28px; color: var(--muted); line-height: 1.55; }
+  .card.warm .n { color: var(--coral-ink); }
+  .card.blue .n { color: var(--blue-ink); }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="kicker rise d1">小标题 · KICKER</div>
+    <div class="title rise d2">这一页的结论写成标题，<em>重点</em>标出来</div>
+    <div class="lead rise d3">副标题：补一句背景或说明，一行以内</div>
+  </div>
+  <div class="cards">
+    <div class="card panel soft rise d4"><div class="n">01</div><h3>第一点</h3><p>一到两句话展开。卡片用浅底色区分语义：绿是主线，暖色是提醒，蓝是来源。</p></div>
+    <div class="card panel warm rise d5"><div class="n">02</div><h3>第二点</h3><p>每页只说一件事。字号不小于 28px，投到会议里才看得清。</p></div>
+    <div class="card panel blue rise d6"><div class="n">03</div><h3>第三点</h3><p>入场动画用 rise + d1…d8 控制先后顺序。</p></div>
+  </div>
+  <div class="foot"><img src="../assets/brand/yal.png" alt="YAL">活动名 · 页脚文字</div>
+<script src="../shared/slide.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>封面</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  /* 封面：白底 + 浅绿光晕 + 品牌绿大标题 */
+  body { background: radial-gradient(1100px 700px at 50% 46%, var(--soft), #fff 70%); }
+  .ring { position: absolute; left: 50%; top: 50%; border: 2px dashed var(--line); border-radius: 50%; transform: translate(-50%, -50%); }
+  .logo { position: absolute; left: 88px; top: 72px; height: 64px; }
+  .center { position: absolute; left: 0; right: 0; top: 300px; text-align: center; }
+  h1 { margin-top: 28px; font: 900 168px/1.08 var(--font-title); color: var(--green); }
+  .bar { margin: 34px auto 0; width: 0; height: 12px; border-radius: 6px; background: var(--gold); animation: bar 1s var(--ease) .8s forwards; }
+  @keyframes bar { to { width: 420px; } }
+  .sub { margin-top: 40px; font-size: 48px; color: var(--ink); }
+  .sub em { font-style: normal; color: var(--coral-ink); font-weight: 700; }
+  .chips { margin-top: 48px; display: flex; justify-content: center; gap: 22px; }
+  .chips span { padding: 12px 30px; border: 2px solid var(--line-2); border-radius: 999px; font-size: 30px; color: var(--ink); background: #fff; }
+</style>
+</head>
+<body>
+  <i class="ring" style="width:1500px;height:1500px"></i>
+  <i class="ring" style="width:1050px;height:1050px"></i>
+  <img class="logo rise d1" src="../assets/brand/yal.png" alt="YAL">
+  <div class="center">
+    <div class="kicker rise d1">活动名 · 第几期</div>
+    <h1 class="rise d2">这里写大标题</h1>
+    <div class="bar"></div>
+    <div class="sub rise d3">一句话说清今天讲什么，<em>重点</em>用珊瑚色</div>
+    <div class="chips rise d4"><span>日期</span><span>时间</span><span>地点 / 会议</span></div>
+  </div>
+<script src="../shared/slide.js"></script>
+</body>
+</html>

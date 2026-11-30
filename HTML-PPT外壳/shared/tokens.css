@@ -1,0 +1,85 @@
+/* YAL 浅色课件风格
+   白底；标题品牌绿 #00906C（AliBlack）；正文深绿 #17443B；次要 #627E75；
+   浅绿底 #EDF7F2、浅蓝底 #EDF5FB、暖底 #FFF3EE；线 #D5E5DD；2px 边框、24px 圆角、不加阴影；
+   蓝表示来源/连接，珊瑚只用于强调和提醒，黄少量点缀。 */
+/* 字体不随模板附带，用电脑上装好的：阿里巴巴普惠体 3.0（https://www.alibabafonts.com/#/font）。没装会用系统字体，页面左下角会提示一次。 */
+@font-face { font-family: AliPuHui; font-weight: 400; src: local("Alibaba PuHuiTi 3 55 Regular"), local("Alibaba PuHuiTi 3.0 55 Regular"), local("AlibabaPuHuiTi_3_55_Regular"), local("AlibabaPuHuiTi-3-55-Regular"), local("Alibaba PuHuiTi"), local("AlibabaPuHuiTi-Regular"); }
+@font-face { font-family: AliPuHui; font-weight: 500; src: local("Alibaba PuHuiTi 3 65 Medium"), local("Alibaba PuHuiTi 3.0 65 Medium"), local("AlibabaPuHuiTi_3_65_Medium"), local("AlibabaPuHuiTi-3-65-Medium"), local("Alibaba PuHuiTi Medium"), local("AlibabaPuHuiTi-Medium"), local("Alibaba PuHuiTi 3 55 Regular"), local("Alibaba PuHuiTi 3.0 55 Regular"), local("AlibabaPuHuiTi_3_55_Regular"), local("AlibabaPuHuiTi-3-55-Regular"), local("Alibaba PuHuiTi"), local("AlibabaPuHuiTi-Regular"); }
+@font-face { font-family: AliPuHui; font-weight: 700; src: local("Alibaba PuHuiTi 3 85 Bold"), local("Alibaba PuHuiTi 3.0 85 Bold"), local("AlibabaPuHuiTi_3_85_Bold"), local("AlibabaPuHuiTi-3-85-Bold"), local("Alibaba PuHuiTi Bold"), local("AlibabaPuHuiTi-Bold"); }
+@font-face { font-family: AliBlack; font-weight: 900; src: local("Alibaba PuHuiTi 3 115 Black"), local("Alibaba PuHuiTi 3.0 115 Black"), local("AlibabaPuHuiTi_3_115_Black"), local("AlibabaPuHuiTi-3-115-Black"); }
+
+:root {
+  /* YAL 品牌色 */
+  --green: #00906C;      /* 标题、行动 */
+  --deep: #17443B;       /* 正文 */
+  --blue: #64AEE6;       /* 来源、连接 */
+  --blue-ink: #2F7FBF;
+  --coral: #FF6456;      /* 强调、提醒 */
+  --coral-ink: #E5483A;
+  --gold: #F8BD3B;       /* 少量点缀 */
+  --gold-ink: #A86E00;   /* 黄色要当文字时用它 */
+  --soft: #EDF7F2;
+  --blue-soft: #EDF5FB;
+  --warm: #FFF3EE;
+  --yellow-soft: #FFF8E4;
+  --paper: #FFFFFF;
+
+  /* 语义变量（页面里用这些） */
+  --bg: #FFFFFF;
+  --bg-2: #EDF7F2;
+  --bg-3: #DCEFE6;
+  --ink: #17443B;
+  --ink-2: #17443B;
+  --muted: #627E75;
+  --line: #D5E5DD;
+  --line-2: #B7D2C6;
+  --mint: #00906C;       /* 旧名：正向/品牌绿 */
+  --coral-2: #E5483A;
+  --gold-2: #A86E00;
+
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-back: cubic-bezier(.34, 1.56, .64, 1);
+  --font-title: AliBlack, AliPuHui, "PingFang SC", sans-serif;
+  --font-body: AliPuHui, "PingFang SC", sans-serif;
+  --font-data: Menlo, "SF Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); }
+body {
+  width: 1920px; height: 1080px; overflow: hidden; position: relative;
+  background: var(--bg);
+  color: var(--ink); font-family: var(--font-body); font-size: 34px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; text-wrap: pretty;
+}
+body > * { position: relative; z-index: 1; }
+
+/* 通用排版 */
+.kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; letter-spacing: .08em; color: var(--green); }
+.kicker::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--green); }
+.title { font-family: var(--font-title); font-weight: 900; font-size: 76px; line-height: 1.15; letter-spacing: -.005em; color: var(--green); }
+.title em, .hl { font-style: normal; color: var(--coral); }
+.gold { color: var(--gold-ink); }
+.mint { color: var(--green); }
+.muted { color: var(--muted); }
+.lead { font-size: 36px; color: var(--ink); line-height: 1.5; }
+.mono { font-family: var(--font-data); }
+
+/* 页脚：彩色 YAL 签名（页码由 deck 外壳负责） */
+.foot { position: absolute; left: 88px; bottom: 36px; display: flex; align-items: center; gap: 18px; font-size: 22px; color: var(--muted); letter-spacing: .04em; z-index: 2; }
+.foot img { height: 34px; }
+
+/* 入场动画 */
+.rise { opacity: 0; transform: translateY(28px); animation: rise .8s var(--ease) forwards; }
+.d1 { animation-delay: .08s; } .d2 { animation-delay: .18s; } .d3 { animation-delay: .3s; } .d4 { animation-delay: .44s; }
+.d5 { animation-delay: .6s; } .d6 { animation-delay: .78s; } .d7 { animation-delay: .96s; } .d8 { animation-delay: 1.14s; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; transform: none; } }
+
+/* 卡片：2px 线框、24px 圆角、无阴影；用浅底色区分语义 */
+.panel { background: #fff; border: 2px solid var(--line); border-radius: 24px; }
+.panel.soft { background: var(--soft); border-color: #BFE0D1; }
+.panel.blue { background: var(--blue-soft); border-color: #BFDCF2; }
+.panel.warm { background: var(--warm); border-color: #FFC9BF; }
+.panel.sun { background: var(--yellow-soft); border-color: #F6D98F; }
+.tag { display: inline-block; padding: 6px 16px; border-radius: 999px; font-size: 22px; font-weight: 700; border: 2px solid currentColor; }

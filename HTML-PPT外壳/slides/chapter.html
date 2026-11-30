@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>章节</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  /* 章节页：一个文件，用 ?c=1|2… 切换内容。大面积品牌色做冲击力 */
+  body { background: var(--cbg, var(--green)); color: #fff; }
+  .wipe { position: absolute; inset: 0; background: #fff; transform-origin: right; animation: wipe .8s var(--ease) forwards; z-index: 5; }
+  @keyframes wipe { to { transform: scaleX(0); } }
+  .num { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); font-family: var(--font-title); font-size: 760px; line-height: 1; color: rgba(255,255,255,.08); -webkit-text-stroke: 3px rgba(255,255,255,.5); opacity: 0; animation: numIn 1.4s var(--ease) .4s forwards; }
+  @keyframes numIn { from { opacity: 0; transform: translateY(-44%) scale(1.06); } to { opacity: 1; transform: translateY(-50%) scale(1); } }
+  .dots { position: absolute; right: 128px; bottom: 110px; display: grid; grid-template-columns: repeat(4, 22px); gap: 16px; }
+  .dots i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); transform: scale(0); animation: dot .4s var(--ease-back) forwards; }
+  .dots i.on { background: var(--gold); border-color: var(--gold); }
+  @keyframes dot { to { transform: scale(1); } }
+  .box { position: absolute; left: 120px; top: 50%; transform: translateY(-50%); width: 1100px; }
+  .box .kicker { color: #fff; }
+  .box .kicker::before { background: var(--gold); }
+  .box h2 { margin-top: 28px; font-family: var(--font-title); font-size: 124px; line-height: 1.1; color: #fff; }
+  .box p { margin-top: 34px; font-size: 44px; color: rgba(255,255,255,.88); }
+  .box p b { color: var(--gold); }
+  .bar { margin-top: 48px; width: 0; height: 10px; border-radius: 5px; background: var(--gold); animation: bar 1s var(--ease) 1s forwards; }
+  @keyframes bar { to { width: 220px; } }
+  .box .rise.d2 { animation-delay: .5s; } .box .rise.d3 { animation-delay: .62s; } .box .rise.d4 { animation-delay: .76s; }
+  .foot { color: rgba(255,255,255,.75); }
+</style>
+</head>
+<body>
+  <div class="wipe"></div>
+  <div class="num" id="num">01</div>
+  <div class="dots" id="dots"></div>
+  <div class="box">
+    <div class="kicker rise d2" id="k">PART 01</div>
+    <h2 class="rise d3" id="h"></h2>
+    <p class="rise d4" id="p"></p>
+    <div class="bar"></div>
+  </div>
+  <div class="foot"><img src="../assets/brand/yal-white.png" alt="YAL">活动名 · 页脚文字</div>
+<script src="../shared/slide.js"></script>
+<script>
+  // 每个章节一行：k 小标题，h 大标题（<br> 换行），p 副标题（<b> 标黄），bg 底色
+  const C = {
+    1: { k: 'PART 01', h: '第一部分<br>的标题', p: '一句话说这部分讲什么，<b>重点</b>标黄', bg: '#00906C' },
+    2: { k: 'PART 02', h: '第二部分<br>的标题', p: '章节页一个文件复用，用 <b>?c=2</b> 切换', bg: '#17443B' }
+  };
+  const n = new URLSearchParams(location.search).get('c') || '1', c = C[n] || C[1];
+  document.getElementById('num').textContent = '0' + n;
+  document.getElementById('k').textContent = c.k;
+  document.getElementById('h').innerHTML = c.h;
+  document.getElementById('p').innerHTML = c.p;
+  document.documentElement.style.setProperty('--cbg', c.bg);
+  document.title = c.k;
+  // 进度点：一共几个部分，已到的点亮
+  const d = document.getElementById('dots'), total = Object.keys(C).length;
+  for (let i = 1; i <= total; i++) { const e = document.createElement('i'); if (i <= +n) e.className = 'on'; e.style.animationDelay = (1 + i * .08) + 's'; d.appendChild(e); }
+</script>
+</body>
+</html>

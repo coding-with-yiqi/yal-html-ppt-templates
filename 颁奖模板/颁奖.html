@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>颁奖</title>
+<script>
+/* ════════════════════════════════════════════════════════════════
+   颁奖模板 · 内容配置
+   改这里的文字就能换一场颁奖。也可以打开页面后按 S（或点右上角齿轮）在页面里改，
+   页面里改的内容存在本浏览器里，优先于这里；设置面板里有「恢复成默认」。
+
+   写法小规则（所有文字都适用）：
+     **两个星号包住的字**  → 显示成朱红强调色（人名不要这样用）
+     \n                    → 换行
+   ════════════════════════════════════════════════════════════════ */
+window.CONFIG = {
+  event:     'XX 活动 · 颁奖',        // 待机页小标题、页脚
+  org:       'XX 活动',               // 揭晓版面左下的活动全称
+  vol:       'VOL.01',                // 刊头期号，也印在奖品票根上
+  date:      '2026.12.31',            // 刊头和揭晓版面上的日期
+  mastTag:   'OUTSTANDING LEARNER',   // 刊头右侧英文小字
+  award:     '**本期**优秀学员',       // 奖项名；**…** 里的字用强调色
+  winner:    '示例同学',               // 获奖人。地址后加 ?name=名字 也能临时替换
+  presenter: '小圆',                   // 颁奖人
+  seal:      ['优秀', '第一期'],        // 揭晓时盖的方印，上下两行
+
+  // 颁奖词：2–6 条，按空格一条一条出现。全程用「TA」，不要写名字，留悬念。
+  citations: [
+    '这里写 TA 做过的一件具体的事，\n最好有时间、有动作',
+    '这里写 TA 的一个数字或成果，\n比如做了几次、帮了几个人',
+    '这里写 TA 的一个变化，\n从什么样，变成什么样',
+    '这里写别人对 TA 的一句评价，\n或者 TA 自己说过的一句话',
+  ],
+  closing: '从“**做完一件事**”，\n走到“**一直在做事**”',   // 揭晓后颁奖词下方的收尾句
+
+  giftsTitle: '一份大礼',              // 奖品栏标题
+  // 奖品票根：1–3 张。big 是左边存根的大字，small 是它下面的小字。
+  prizes: [
+    { big: '+1',  small: '奖品', title: '奖品**一**',  desc: '这里写奖品说明，一句话',     valid: '任意时间可用' },
+    { big: '30′', small: '分钟', title: '奖品二',      desc: '这里写怎么兑换、找谁兑换',   valid: '至 2027.12.31' },
+  ],
+  stampText: '已颁发',                 // 奖品上最后盖的章
+  stampDate: '2026.12.31',
+
+  // 音乐：换成别的曲子时改路径，并把 musicHit 改成曲子高潮所在秒数（名字会踩在这一秒升起）
+  music:     'assets/award.mp3',
+  musicHit:  17.2,
+  musicBed:  3.5,                      // 念颁奖词时低音量循环铺底，从第几秒开始放
+  logo:      'assets/yal.png',
+};
+</script>
+<style>
+  /* 字体不随模板附带，用电脑上装好的：阿里巴巴普惠体 3.0（https://www.alibabafonts.com/#/font）、站酷快乐体（https://www.zcool.com.cn/special/zcoolfonts/）。没装会用系统字体，页面左下角会提示一次。 */
+  @font-face { font-family: AliPuHui; font-weight: 400; src: local("Alibaba PuHuiTi 3 55 Regular"), local("Alibaba PuHuiTi 3.0 55 Regular"), local("AlibabaPuHuiTi_3_55_Regular"), local("AlibabaPuHuiTi-3-55-Regular"), local("Alibaba PuHuiTi"), local("AlibabaPuHuiTi-Regular"); }
+  @font-face { font-family: AliPuHui; font-weight: 700; src: local("Alibaba PuHuiTi 3 85 Bold"), local("Alibaba PuHuiTi 3.0 85 Bold"), local("AlibabaPuHuiTi_3_85_Bold"), local("AlibabaPuHuiTi-3-85-Bold"), local("Alibaba PuHuiTi Bold"), local("AlibabaPuHuiTi-Bold"); }
+  @font-face { font-family: AliBlack; font-weight: 900; src: local("Alibaba PuHuiTi 3 115 Black"), local("Alibaba PuHuiTi 3.0 115 Black"), local("AlibabaPuHuiTi_3_115_Black"), local("AlibabaPuHuiTi-3-115-Black"); }
+  @font-face { font-family: YALHand; font-weight: 400; src: local("PingFangShiGuangTi"), local("平方时光体"), local("ZCOOL KuaiLe Regular"), local("ZCOOL KuaiLe"), local("ZCOOLKuaiLe-Regular"), local("站酷快乐体2016修订版"), local("HappyZcool-2016"); }
+  :root {
+    --xuan: #FFFDF9;   /* 暖白：底 */
+    --sheet: #FFFFFF;  /* 票根、揭晓版面 */
+    --zhu: #F04E3E;    /* 明亮朱红：主色（只做强调，不写人名） */
+    --zhu-d: #DE3F30;  /* 按钮悬停 */
+    --xing: #FFC845;   /* 杏黄：转场、点缀 */
+    --qian: #FFF1E8;   /* 浅杏：底块 */
+    --xian: #F3D2C8;   /* 线条 */
+    --mo: #2A211C;     /* 深墨：标题、人名 */
+    --zhe: #D2694F;    /* 暖橙棕：编号、小字 */
+    --hui: #6B5A50;    /* 正文 */
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --font-title: AliBlack, AliPuHui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-body: AliPuHui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-data: Menlo, "SF Mono", Consolas, monospace;
+    --font-hand: YALHand, var(--font-body);
+    /* 全包围字（圈、囿等）在超粗字体里内部会挤成黑块，大号人名用系统字体更清楚 */
+    --font-name: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --h1a: 168px; --h1b: 112px; --cfs: 32px; --cfs-close: 56px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--xuan); overflow: hidden; height: 100%; }
+  body { width: 1920px; height: 1080px; overflow: hidden; position: relative; transform-origin: 0 0;
+    background: var(--xuan); color: var(--mo); font-family: var(--font-body); font-size: 34px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; text-wrap: pretty; cursor: default; user-select: none; }
+  body > * { position: relative; z-index: 1; }
+  .mono { font-family: var(--font-data); letter-spacing: .14em; }
+  .hand { font-family: var(--font-hand); font-weight: 400; }
+  .kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; letter-spacing: .08em; }
+  .kicker::before { content: ""; width: 10px; height: 10px; border-radius: 3px; }
+  .rise { opacity: 0; transform: translateY(28px); animation: rise .8s var(--ease) forwards; }
+  .d1 { animation-delay: .08s; } .d2 { animation-delay: .18s; } .d3 { animation-delay: .3s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .foot { position: absolute; left: 88px; bottom: 36px; display: flex; align-items: center; gap: 18px; font-size: 22px; letter-spacing: .04em; z-index: 3; color: var(--hui); transition: opacity .4s; }
+  .foot img { height: 34px; }
+  body.revealed .foot { left: 1120px; }
+  body.revealed .foot span { display: none; }
+
+  /* ── 版式细线 ── */
+  .rule { position: absolute; height: 2px; background: var(--xian); transform-origin: left; transform: scaleX(0); animation: draw 1.1s var(--ease) forwards; z-index: 2; }
+  @keyframes draw { to { transform: scaleX(1); } }
+
+  /* ── 刊头 ── */
+  .mast { position: absolute; left: 88px; right: 88px; top: 52px; height: 64px; display: flex; align-items: center; justify-content: space-between; z-index: 3; font-size: 20px; color: var(--zhe); }
+  .mast .r { display: flex; align-items: center; gap: 28px; margin-right: 156px; }
+  .rbtn { position: absolute; right: 88px; top: 56px; z-index: 30; width: 56px; height: 56px; border-radius: 50%; cursor: pointer;
+    border: 2px solid var(--xian); background: var(--sheet); display: grid; place-items: center; color: var(--zhu); transition: border-color .2s, opacity .3s; }
+  .rbtn:hover { border-color: var(--zhu); }
+  .rbtn svg { width: 26px; height: 26px; }
+  .mute .x { display: none; } .mute.off .x { display: inline; } .mute.off .w { display: none; }
+  .gear { right: 160px; color: var(--zhe); }
+  body:not(.standby) .gear { opacity: 0; pointer-events: none; }
+
+  /* ── 待机：封面 ── */
+  .cover { position: absolute; left: 160px; top: 0; width: 1600px; height: 1080px; z-index: 3; transition: opacity .3s; }
+  body.revealed .cover { opacity: 0; }
+  .cover .kick { position: absolute; top: 236px; left: 0; color: var(--zhu); white-space: nowrap; }
+  .cover .kick::before { background: var(--zhu); }
+  .cover h1 { position: absolute; top: 300px; left: -8px; font-family: var(--font-title); font-weight: 900; font-size: var(--h1a); line-height: 1; color: var(--mo); letter-spacing: -.01em; white-space: nowrap; transition: font-size .9s var(--ease); }
+  body.citing .cover h1 { font-size: var(--h1b); }
+  .cover h1 em, .pg-big em { font-style: normal; color: var(--zhu); }
+  .slot { position: absolute; left: 0; top: 540px; width: 1600px; height: 330px; transition: width .9s var(--ease); }
+  body.citing .slot { width: 800px; }
+  .slot .base { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--xian); }
+  .slot .prog { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: var(--zhu); transform-origin: left; transform: scaleX(0); }
+  .slot .prog.run { transition: transform 3s linear; transform: scaleX(1); }
+  .slot .lab { position: absolute; left: 0; bottom: -62px; font-size: 40px; line-height: 1; color: var(--zhe); }
+  .slot .lab2 { position: absolute; right: 0; bottom: -62px; font-size: 40px; line-height: 1; color: var(--zhe); }
+  .caret { position: absolute; left: 6px; top: 40px; width: 18px; height: 250px; background: var(--zhu); animation: blink 1.05s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .digits { position: absolute; left: 0; top: 0; height: 320px; overflow: hidden; }
+  .digits span { display: block; font-family: var(--font-title); font-weight: 900; font-size: 300px; line-height: 320px; color: var(--mo); animation: dig 1s var(--ease) forwards; }
+  @keyframes dig { 0% { transform: translateY(100%); } 22%, 78% { transform: translateY(0); } 100% { transform: translateY(-100%); } }
+
+  /* ── 揭晓：杏黄横扫一次，扫完名字落在白底上、深墨字 ── */
+  .wipe { position: absolute; inset: 0; z-index: 20; background: var(--xing); pointer-events: none; clip-path: inset(0 100% 0 0); }
+  .wipe.in { transition: clip-path .6s cubic-bezier(.7,0,.2,1); clip-path: inset(0 0 0 0); }
+  .wipe.in.out { transition: clip-path .9s cubic-bezier(.7,0,.2,1); clip-path: inset(0 0 0 100%); }
+  .panel-g { position: absolute; left: 0; top: 0; width: 1040px; height: 1080px; z-index: 10; background: var(--sheet); color: var(--mo);
+    border-right: 2px solid var(--xian); visibility: hidden; }
+  .panel-g.on { visibility: visible; }
+  .panel-g .in { position: absolute; left: 100px; top: 0; width: 860px; height: 1080px; }
+  .pg-kick { position: absolute; top: 64px; left: 0; height: 64px; display: flex; align-items: center; gap: 20px; font-size: 20px; color: var(--zhe); }
+  .pg-kick img, .mast img { height: 40px; width: auto; display: block; }
+  .pg-big { position: absolute; top: 200px; left: 0; font-family: var(--font-title); font-weight: 900; font-size: 56px; line-height: 1.1; color: var(--mo); white-space: nowrap; }
+  .pg-big em { color: var(--mo); }
+  .name { position: absolute; left: -10px; top: 300px; white-space: nowrap; font-family: var(--font-name); font-weight: 600; font-size: 300px; line-height: 1.12; color: var(--mo); letter-spacing: -.01em; display: flex; }
+  .name .ch { display: inline-block; overflow: hidden; padding-bottom: .04em; }
+  .name .ch i { display: inline-block; font-style: normal; transform: translateY(105%); transition: transform 1s cubic-bezier(.2,.9,.2,1); }
+  .name.up .ch i { transform: none; }
+  .pg-rule { position: absolute; left: 0; top: 690px; width: 820px; height: 2px; background: var(--xian); transform-origin: left; transform: scaleX(0); transition: transform 1s var(--ease); }
+  .pg-meta { position: absolute; left: 0; top: 722px; width: 820px; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; opacity: 0; transform: translateY(14px); transition: opacity .7s, transform .7s var(--ease); }
+  .pg-meta .t { font-size: 36px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pg-meta .d { font-size: 22px; color: var(--zhe); white-space: nowrap; }
+  .pg-sign { position: absolute; left: 0; top: 840px; max-width: 640px; white-space: nowrap; font-size: 52px; color: var(--mo); clip-path: inset(0 100% 0 0); transition: clip-path 1.4s cubic-bezier(.6,0,.3,1) .4s; }
+  .pg-sign small { font-family: var(--font-body); font-size: 26px; letter-spacing: .2em; color: var(--hui); margin-right: 22px; vertical-align: 8px; }
+  body.named .pg-rule { transform: scaleX(1); }
+  body.named .pg-meta { opacity: 1; transform: none; }
+  body.named .pg-sign { clip-path: inset(-20% -2% -20% 0); }
+
+  /* 揭晓印章：放在版面右下，远离名字 */
+  .seal { position: absolute; left: 700px; top: 812px; width: 150px; height: 150px; z-index: 2; color: var(--zhu); border-radius: 8px; border: 4px solid var(--zhu);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+    opacity: 0; transform: rotate(-8deg) scale(2.4); }
+  .seal::before { content: ""; position: absolute; inset: 8px; border: 3px solid var(--zhu); border-radius: 4px; }
+  .seal b { font-family: var(--font-title); font-weight: 900; font-size: 48px; line-height: 1; letter-spacing: .1em; margin-right: -.1em; }
+  .seal span { font-family: var(--font-hand); font-size: 36px; line-height: 1; }
+  .seal.down { animation: press .42s cubic-bezier(.5,0,.4,1.4) forwards; }
+  @keyframes press { 0% { opacity: 0; transform: rotate(-8deg) scale(2.4); } 60% { opacity: 1; transform: rotate(-8deg) scale(.94); } 100% { opacity: 1; transform: rotate(-8deg) scale(1); } }
+  .panel-g.jolt { animation: jolt .28s ease-out; }
+  @keyframes jolt { 30% { translate: 0 6px; } 100% { translate: 0 0; } }
+
+  /* ── 右栏：颁奖词 / 奖品 ── */
+  .col { position: absolute; left: 1120px; top: 150px; width: 712px; z-index: 5; }
+  .col-h { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 14px; font-size: 20px; color: var(--zhe); position: relative; opacity: 0; transition: opacity .5s; }
+  .col-h b { color: var(--mo); font-family: var(--font-body); letter-spacing: .3em; font-size: 24px; }
+  .col-h::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--xian); transform-origin: left; transform: scaleX(0); transition: transform .9s var(--ease); }
+  .col-h.in { opacity: 1; }
+  .col-h .guess { font-size: 40px; line-height: 1; color: var(--zhu); }
+  .col-h.in::after { transform: scaleX(1); }
+
+  .cite { transition: opacity .45s, transform .6s var(--ease); }
+  .cite.out { opacity: 0; transform: translateY(-24px); pointer-events: none; }
+  .cite ol { list-style: none; margin-top: 6px; }
+  .cite li { position: relative; display: grid; grid-template-columns: 76px 1fr; padding: calc(var(--cfs) * .69) 0 calc(var(--cfs) * .75); }
+  .cite li::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--xian); transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease); }
+  .cite li i { font-style: normal; font-family: var(--font-data); font-size: 22px; letter-spacing: .1em; padding-top: calc(var(--cfs) * .25); color: var(--zhe); opacity: 0; transition: opacity .4s; }
+  .cite li span { font-size: var(--cfs); line-height: 1.45; color: var(--hui);
+    clip-path: inset(0 0 100% 0); transform: translateY(18px); transition: clip-path .8s cubic-bezier(.2,.8,.2,1), transform .8s var(--ease); }
+  .cite li.in::before { transform: scaleX(1); }
+  .cite li.in i { opacity: 1; }
+  .cite li.in span { clip-path: inset(0 0 -10% 0); transform: none; }
+  .cite .close { margin-top: calc(var(--cfs-close) * .7); font-family: var(--font-title); font-weight: 900; font-size: var(--cfs-close); line-height: 1.22; color: var(--mo);
+    clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(.7,0,.2,1); }
+  .cite .close em { font-style: normal; color: var(--zhu); }
+  .cite .close.in { clip-path: inset(-10% -2% -10% 0); }
+
+  /* 奖品票根：1–3 张 */
+  .gifts { position: absolute; left: 1120px; top: 150px; width: 712px; z-index: 6; pointer-events: none; }
+  .ticket { position: absolute; left: 0; width: 712px; height: 286px; display: grid; grid-template-columns: 200px minmax(0, 1fr);
+    background: var(--sheet); border: 2px solid var(--xian); border-radius: 24px;
+    clip-path: inset(0 0 100% 0); transform: translateY(40px); transition: clip-path .9s cubic-bezier(.7,0,.2,1), transform .9s var(--ease); }
+  .ticket.in { clip-path: inset(-30px -30px -30px -30px); transform: none; }
+  .stub { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; background: var(--qian); border-radius: 22px 0 0 22px; overflow: hidden; }
+  .stub b { font-family: var(--font-title); font-weight: 900; font-size: 104px; line-height: 1; color: var(--zhu); letter-spacing: -.02em; white-space: nowrap; }
+  .stub span { font-size: 22px; font-weight: 700; color: var(--mo); letter-spacing: .3em; margin-right: -.3em; white-space: nowrap; }
+  .perf { position: absolute; left: 199px; top: 18px; bottom: 18px; width: 0; border-left: 2px dashed var(--xian); transform-origin: top; transform: scaleY(0); transition: transform .8s var(--ease) .5s; }
+  .ticket.in .perf { transform: scaleY(1); }
+  .notch { position: absolute; left: 182px; width: 36px; height: 36px; border-radius: 50%; background: var(--xuan); border: 2px solid var(--xian); }
+  .notch.a { top: -20px; clip-path: inset(50% 0 0 0); }
+  .notch.b { bottom: -20px; clip-path: inset(0 0 50% 0); }
+  .notch::after { content: ""; position: absolute; left: -4px; right: -4px; height: 4px; background: var(--xuan); }
+  .notch.a::after { top: 14px; } .notch.b::after { bottom: 14px; }
+  .tb { padding: 28px 40px 22px 44px; display: flex; flex-direction: column; min-width: 0; }
+  .tb .no { font-size: 18px; color: var(--zhe); display: flex; justify-content: space-between; }
+  .tb h3 { margin-top: 18px; font-family: var(--font-title); font-weight: 900; font-size: 68px; line-height: 1.05; color: var(--mo); white-space: nowrap; overflow: hidden; }
+  .tb h3 em { font-style: normal; color: var(--zhu); }
+  .tb p { margin-top: 14px; font-size: 28px; color: var(--hui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb .valid { margin-top: auto; display: flex; align-items: baseline; justify-content: space-between; gap: 22px; font-size: 18px; color: var(--zhe); white-space: nowrap; }
+  .tb .valid .hand { font-size: 40px; line-height: 1; color: var(--mo); letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* 三张时票根变矮 */
+  .gifts.n3 .ticket { height: 212px; }
+  .gifts.n3 .stub b { font-size: 80px; }
+  .gifts.n3 .tb { padding: 20px 36px 16px 40px; }
+  .gifts.n3 .tb h3 { margin-top: 8px; font-size: 52px; }
+  .gifts.n3 .tb p { margin-top: 6px; font-size: 24px; }
+  .gifts.n3 .tb .valid .hand { font-size: 32px; }
+  .tb .valid .who { font-family: var(--font-name); font-weight: 600; }
+  .gifts.n3 .stamp { width: 120px; height: 120px; left: 560px; }
+  .gifts.n3 .stamp b { font-size: 32px; }
+  .gifts.n3 .stamp span { font-size: 12px; }
+  /* 奖品上最后盖的章 */
+  .stamp { position: absolute; left: 540px; top: 466px; width: 150px; height: 150px; border-radius: 8px; color: var(--zhu); background: rgba(255,255,255,.9);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+    opacity: 0; transform: rotate(-10deg) scale(2.2); }
+  .stamp::before { content: ""; position: absolute; inset: 0; border: 4px solid var(--zhu); border-radius: 8px; }
+  .stamp::after { content: ""; position: absolute; inset: 10px; border: 1.5px solid var(--zhu); border-radius: 4px; opacity: .7; }
+  .stamp b { font-family: var(--font-title); font-weight: 900; font-size: 40px; line-height: 1.05; letter-spacing: .08em; margin-right: -.08em; }
+  .stamp span { font-family: var(--font-data); font-size: 14px; letter-spacing: .12em; }
+  .stamp.down { animation: press2 .42s cubic-bezier(.5,0,.4,1.4) forwards; }
+  @keyframes press2 { 0% { opacity: 0; transform: rotate(-10deg) scale(2.2); } 60% { opacity: 1; transform: rotate(-10deg) scale(.94); } 100% { opacity: 1; transform: rotate(-10deg) scale(1); } }
+
+  /* ── 按钮 ── */
+  .go { position: absolute; right: 88px; bottom: 48px; z-index: 30; height: 76px; padding: 0 40px; border: 2px solid var(--zhu); border-radius: 24px; cursor: pointer;
+    font-family: var(--font-body); font-weight: 700; font-size: 30px; letter-spacing: .12em; color: #FFFFFF; background: var(--zhu);
+    display: flex; align-items: center; gap: 18px; transition: opacity .35s, background .2s, transform .2s var(--ease); }
+  .go:hover { background: var(--zhu-d); border-color: var(--zhu-d); }
+  .go:active { transform: scale(.97); }
+  .go.hide { opacity: 0; pointer-events: none; }
+  .go .hint { font-family: var(--font-data); font-size: 16px; letter-spacing: .12em; opacity: .7; padding: 4px 10px; border: 1.5px solid rgba(255,255,255,.6); border-radius: 8px; }
+
+  /* ── 设置面板 ── */
+  .setup { position: absolute; inset: 0; z-index: 100; background: rgba(42,33,28,.28); display: none; align-items: center; justify-content: center; user-select: text; }
+  .setup.on { display: flex; }
+  .sheet { width: 1560px; height: 940px; background: var(--sheet); border: 2px solid var(--xian); border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; }
+  .sheet header { display: flex; align-items: baseline; justify-content: space-between; padding: 30px 44px 18px; border-bottom: 2px solid var(--xian); }
+  .sheet header h2 { font-family: var(--font-title); font-weight: 900; font-size: 44px; color: var(--mo); }
+  .sheet header p { font-size: 20px; color: var(--hui); }
+  .sheet header p b { color: var(--zhu); font-weight: 700; }
+  .sheet .body { flex: 1; overflow: auto; padding: 24px 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+  .fs { display: flex; flex-direction: column; gap: 14px; }
+  .fs h4 { font-size: 22px; letter-spacing: .2em; color: var(--zhe); margin-top: 8px; }
+  .f { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 14px; }
+  .f.top { align-items: start; }
+  .f label { font-size: 20px; font-weight: 700; color: var(--mo); }
+  .f label small { display: block; font-size: 15px; font-weight: 400; color: var(--hui); }
+  .setup input, .setup textarea, .setup select { width: 100%; font: 22px/1.45 var(--font-body); color: var(--mo); background: var(--xuan); border: 2px solid var(--xian); border-radius: 12px; padding: 8px 14px; outline: none; }
+  .setup input:focus, .setup textarea:focus, .setup select:focus { border-color: var(--zhu); }
+  .setup textarea { resize: vertical; }
+  .pz { border: 2px solid var(--xian); border-radius: 16px; padding: 14px 16px; display: grid; grid-template-columns: 110px 110px 1fr; gap: 10px; }
+  .pz .wide { grid-column: 1 / -1; }
+  .pz input { font-size: 20px; padding: 6px 10px; }
+  .pz .t { grid-column: 1 / -1; font-size: 18px; font-weight: 700; color: var(--zhe); letter-spacing: .1em; }
+  .pz.off { display: none; }
+  .sheet footer { display: flex; justify-content: space-between; align-items: center; padding: 18px 44px 24px; border-top: 2px solid var(--xian); }
+  .sheet footer .l { font-size: 18px; color: var(--hui); }
+  .sheet footer .btns { display: flex; gap: 16px; }
+  .sheet footer button { height: 60px; padding: 0 30px; border-radius: 18px; font: 700 24px var(--font-body); letter-spacing: .08em; cursor: pointer; border: 2px solid var(--xian); background: var(--sheet); color: var(--mo); }
+  .sheet footer button.pri { background: var(--zhu); border-color: var(--zhu); color: #fff; }
+  .sheet footer button:hover { border-color: var(--zhu); }
+</style>
+</head>
+<body class="standby">
+  <i class="rule" style="left:88px; right:88px; top:122px; animation-delay:.05s"></i>
+
+  <header class="mast">
+    <div class="mono" style="display:flex;align-items:center;gap:20px"><img class="logo" alt="YAL"><span data-k="mastL"></span></div>
+    <div class="r mono"><span data-k="mastTag"></span><span data-k="date"></span></div>
+  </header>
+  <button class="rbtn gear" id="gearBtn" title="设置（S）">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+  <button class="rbtn mute" id="mute" title="音乐开关">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/>
+      <path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+      <path class="x" d="M17 9l5 6M22 9l-5 6"/>
+    </svg>
+  </button>
+
+  <!-- 待机封面 -->
+  <section class="cover" id="cover">
+    <div class="kicker kick rise d1" data-k="event"></div>
+    <h1 class="rise d2" id="h1"></h1>
+    <div class="slot rise d3">
+      <div class="caret" id="caret"></div>
+      <div class="digits" id="digits"></div>
+      <div class="base"></div>
+      <div class="prog" id="prog"></div>
+      <div class="lab hand">姓名</div>
+      <div class="lab2 hand">揭晓前保密</div>
+    </div>
+  </section>
+  <div class="foot"><img class="logo" alt="YAL"><span data-k="event"></span></div>
+
+  <!-- 揭晓版面 -->
+  <div class="wipe" id="wipe"></div>
+  <section class="panel-g" id="pg">
+    <div class="in">
+      <div class="pg-kick mono"><img class="logo" alt="YAL"><span data-k="mastL"></span></div>
+      <div class="pg-big" id="pgBig"></div>
+      <div class="seal" id="seal"><b data-k="seal0"></b><span data-k="seal1"></span></div>
+      <div class="name" id="name"></div>
+      <div class="pg-rule"></div>
+      <div class="pg-meta"><span class="t" data-k="org"></span><span class="d mono" data-k="date"></span></div>
+      <div class="pg-sign hand"><small>颁奖人</small>—— <span data-k="presenter"></span></div>
+    </div>
+  </section>
+
+  <!-- 右栏：颁奖词 -->
+  <section class="col cite" id="cite">
+    <div class="col-h"><b>颁奖词</b><span class="hand guess">猜猜 TA 是谁</span></div>
+    <ol id="citeList"></ol>
+    <div class="close" id="closeLine"></div>
+  </section>
+
+  <!-- 右栏：奖品 -->
+  <section class="gifts" id="gifts">
+    <div class="col-h"><b data-k="giftsTitle"></b><span class="mono" id="vouchers"></span></div>
+    <div id="tickets"></div>
+    <div class="stamp" id="stamp"><b data-k="stampText"></b><span data-k="stampDate"></span></div>
+  </section>
+
+  <button class="go" id="go">开始颁奖<span class="hint">SPACE</span></button>
+  <audio id="bed" preload="auto" loop></audio>
+  <audio id="bgm" preload="auto"></audio>
+
+  <!-- 设置面板（只在待机时能打开） -->
+  <div class="setup" id="setup">
+    <div class="sheet">
+      <header><h2>颁奖设置</h2><p>保存在本浏览器里。<b>**两个星号**</b> 包住的字用强调色；人名不要加星号。</p></header>
+      <div class="body" id="form"></div>
+      <footer>
+        <span class="l">Esc 关闭不保存 · 保存后页面会刷新</span>
+        <div class="btns"><button id="sReset">恢复成默认</button><button id="sCancel">取消</button><button class="pri" id="sSave">保存</button></div>
+      </footer>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const inParent = window.parent && window.parent !== window;
+  const KEY = 'yal-award-template-v1';
+
+  /* ───────── 内容：CONFIG ← 本浏览器里保存的设置 ← ?name= ───────── */
+  const DEF = JSON.parse(JSON.stringify(window.CONFIG));
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (_) {}
+  const C = Object.assign({}, DEF, saved || {});
+  const qs = new URLSearchParams(location.search);
+  const winner = String(qs.get('name') || C.winner || '').trim() || '获奖人';
+  const cites = (C.citations || []).filter((s) => String(s).trim()).slice(0, 6);
+  const prizes = (C.prizes || []).filter((p) => p && (p.title || p.big)).slice(0, 3);
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<em>$1</em>').replace(/\\n|\n/g, '<br>');
+  const plain = (s) => String(s == null ? '' : s).replace(/\*\*/g, '');
+
+  const text = { mastL: 'AWARD · ' + C.vol, mastTag: C.mastTag, date: C.date, event: C.event, org: C.org, presenter: C.presenter,
+    seal0: (C.seal || [])[0] || '', seal1: (C.seal || [])[1] || '', giftsTitle: C.giftsTitle, stampText: C.stampText, stampDate: C.stampDate };
+  document.querySelectorAll('[data-k]').forEach((e) => { e.textContent = text[e.dataset.k] || ''; });
+  document.querySelectorAll('img.logo').forEach((e) => { if (C.logo) e.src = C.logo; else e.remove(); });
+  document.title = plain(C.award) + ' · 颁奖';
+  $('h1').innerHTML = rich(C.award);
+  $('pgBig').innerHTML = rich(C.award);
+  $('citeList').innerHTML = cites.map((c, i) => '<li><i>' + String(i + 1).padStart(2, '0') + '</i><span>' + rich(c) + '</span></li>').join('');
+  $('closeLine').innerHTML = rich(C.closing);
+  $('vouchers').textContent = prizes.length + (prizes.length > 1 ? ' VOUCHERS' : ' VOUCHER');
+  const gifts = $('gifts'); gifts.classList.add('n' + prizes.length);
+  $('tickets').innerHTML = prizes.map((p, i) =>
+    '<div class="ticket" id="tk' + (i + 1) + '"><div class="stub"><b>' + esc(p.big) + '</b><span>' + esc(p.small) + '</span></div>' +
+    '<i class="perf"></i><i class="notch a"></i><i class="notch b"></i>' +
+    '<div class="tb"><div class="no mono"><span>No.' + String(i + 1).padStart(2, '0') + '</span><span>' + esc(C.vol) + ' · AWARD</span></div>' +
+    '<h3>' + rich(p.title) + '</h3><p>' + esc(plain(p.desc)) + '</p>' +
+    '<div class="valid mono"><span class="hand who"></span><span>' + esc(p.valid) + '</span></div></div></div>').join('');
+  const tickets = [...document.querySelectorAll('.ticket')];
+  const TH = prizes.length === 3 ? 212 : 286, GAP = prizes.length === 3 ? 22 : 42;
+  tickets.forEach((t, i) => { t.style.top = (82 + i * (TH + GAP)) + 'px'; });
+  if (tickets.length) { const last = tickets[tickets.length - 1]; $('stamp').style.top = (82 + (tickets.length - 1) * (TH + GAP) + (prizes.length === 3 ? 34 : 56)) + 'px'; }
+  $('bed').src = C.music; $('bgm').src = C.music;
+
+  /* ───────── 自适应：字多了就缩小，保证不出界 ───────── */
+  function base(el) { if (!el.dataset.fs0) { el.style.fontSize = ''; el.dataset.fs0 = parseInt(getComputedStyle(el).fontSize); } return +el.dataset.fs0; }
+  function shrink(el, maxW, maxPx, minPx) {   // 单行元素按宽度缩字号
+    let fs = maxPx; el.style.fontSize = fs + 'px';
+    const lim = () => maxW == null ? el.clientWidth : maxW;   // 不给宽度时，按元素自己的宽度判断是否溢出
+    while (el.scrollWidth > lim() + 1 && fs > minPx) { fs -= 2; el.style.fontSize = fs + 'px'; }
+    return fs;
+  }
+  function measureH1(px) { const h = $('h1'); const keep = h.style.fontSize; h.style.transition = 'none'; h.style.fontSize = px + 'px'; const w = h.scrollWidth; h.style.fontSize = keep; void h.offsetWidth; h.style.transition = ''; return w; }
+  function fitAll() {
+    const w100 = measureH1(100) || 1;
+    document.documentElement.style.setProperty('--h1a', Math.min(168, Math.floor(1560 / w100 * 100)) + 'px');
+    document.documentElement.style.setProperty('--h1b', Math.min(112, Math.floor(900 / w100 * 100)) + 'px');
+    $('h1').style.fontSize = '';
+    shrink($('pgBig'), 820, 56, 30);
+    document.querySelectorAll('.seal b, .seal span, .stamp b').forEach((e) => shrink(e, e.closest('.stamp') && e.closest('.n3') ? 96 : 118, base(e), 14));
+    // 颁奖词：整栏（表头 + 条目 + 收尾句）要在按钮上方结束
+    const cite = $('cite'), root = document.documentElement.style;
+    for (let fs = 32; fs >= 20; fs--) {
+      root.setProperty('--cfs', fs + 'px'); root.setProperty('--cfs-close', Math.round(fs * 1.75) + 'px');
+      if (cite.offsetHeight <= 790) break;
+    }
+    document.querySelectorAll('.tb h3').forEach((e) => shrink(e, null, base(e), 28));
+    document.querySelectorAll('.stub b').forEach((e) => shrink(e, 180, base(e), 36));
+    document.querySelectorAll('.stub span').forEach((e) => shrink(e, 176, 22, 14));
+  }
+
+  /* ───────── 整页缩放到窗口大小（在 PPT 外壳里正好 1:1） ───────── */
+  function fitWin() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080), ox = (innerWidth - 1920 * s) / 2, oy = (innerHeight - 1080 * s) / 2;
+    document.body.style.transform = 'translate(' + ox + 'px,' + oy + 'px) scale(' + s + ')';
+  }
+  addEventListener('resize', fitWin); fitWin();
+
+  /* 得奖人名字只在揭晓那一刻写进页面，之前任何地方都不出现 */
+  const nameEl = $('name');
+  function writeName() {
+    nameEl.innerHTML = [...winner].map((c) => '<span class="ch"><i>' + (c === ' ' ? '&nbsp;' : esc(c)) + '</i></span>').join('');
+    const units = [...winner].reduce((s, ch) => s + (/[\u0000-ÿ]/.test(ch) ? 0.58 : 1), 0) + 0.35;
+    nameEl.style.fontSize = Math.min(300, Math.floor(840 / Math.max(units, 1))) + 'px';
+    document.querySelectorAll('.who').forEach((e) => { e.textContent = '兑换人：' + winner; });
+  }
+
+  /* ───────── 声音 ─────────
+     念颁奖词时整首低音量循环铺底；按下揭晓：铺底淡出，另一路从 (高潮 - 3.62 秒) 开始播，
+     鼓点 3 秒 + 横扫 0.62 秒后，名字升起正好踩在 musicHit 那一秒。 */
+  const bgm = $('bgm'), bed = $('bed'), go = $('go'), cite = $('cite'), pg = $('pg');
+  const HIT = Number(C.musicHit) || 17.2, LEAD = 3.0 + 0.62;
+  let actx = null, master = null, muted = false, noise = null;
+  function ac() {
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(actx.destination);
+      const len = actx.sampleRate * 2; noise = actx.createBuffer(1, len, actx.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function env(g, t, peak, a, dcy) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dcy); }
+  function snare(t, v) {
+    const c = actx, s = c.createBufferSource(); s.buffer = noise;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1400;
+    const g = c.createGain(); env(g, t, v, 0.004, 0.09);
+    s.connect(hp).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + 0.12);
+  }
+  function boom(t) {
+    const c = actx, o = c.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.6);
+    const g = c.createGain(); env(g, t, 0.8, 0.01, 1.2); o.connect(g).connect(master); o.start(t); o.stop(t + 1.4);
+  }
+  function drumroll(dur) {
+    ac(); const t0 = actx.currentTime + 0.03; let t = t0;
+    while (t < t0 + dur) { const p = (t - t0) / dur; snare(t, 0.05 + 0.35 * p * p); t += 0.05 - 0.022 * p; }
+  }
+  function chime() {
+    ac(); const t = actx.currentTime + 0.02;
+    [1046.5, 1318.5, 1568].forEach((f, i) => {
+      const o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const g = actx.createGain(); env(g, t + i * 0.06, 0.1, 0.005, 0.9); o.connect(g).connect(master); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 1.1);
+    });
+  }
+  function tick() {
+    ac(); const t = actx.currentTime + 0.01;
+    const o = actx.createOscillator(); o.type = 'triangle'; o.frequency.value = 880;
+    const g = actx.createGain(); env(g, t, 0.08, 0.004, 0.25); o.connect(g).connect(master); o.start(t); o.stop(t + 0.3);
+  }
+  function thud() {
+    ac(); const t = actx.currentTime + 0.01;
+    const o = actx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.14);
+    const g = actx.createGain(); env(g, t, 0.6, 0.003, 0.18); o.connect(g).connect(master); o.start(t); o.stop(t + 0.28);
+    const s = actx.createBufferSource(); s.buffer = noise; const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    const g2 = actx.createGain(); env(g2, t, 0.25, 0.002, 0.06); s.connect(lp).connect(g2).connect(master); s.start(t); s.stop(t + 0.1);
+  }
+  function swish() {
+    ac(); const t = actx.currentTime + 0.01, s = actx.createBufferSource(); s.buffer = noise;
+    const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 0.35);
+    const g = actx.createGain(); env(g, t, 0.22, 0.12, 0.3); s.connect(bp).connect(g).connect(master); s.start(t); s.stop(t + 0.5);
+  }
+  function fade(el, to, ms, done) {
+    const from = el.volume, t0 = performance.now();
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+      if (k < 1) requestAnimationFrame(step); else if (done) done();
+    })(t0);
+  }
+  function startBed() {
+    if (!bed.paused) return;
+    bed.muted = muted; bed.volume = 0;
+    try { bed.currentTime = Number(C.musicBed) || 0; } catch (_) {}
+    const p = bed.play(); if (p && p.catch) p.catch(() => {});
+    fade(bed, 0.2, 1500);
+  }
+  function startHit() {
+    fade(bed, 0, 700, () => bed.pause());
+    bgm.muted = muted; bgm.volume = 0.9;
+    try { bgm.currentTime = Math.max(0, HIT - LEAD); } catch (_) {}
+    const p = bgm.play(); if (p && p.catch) p.catch(() => {});
+  }
+  $('mute').addEventListener('click', (e) => {
+    e.stopPropagation(); muted = !muted;
+    $('mute').classList.toggle('off', muted); bgm.muted = muted; bed.muted = muted;
+    if (master) master.gain.value = muted ? 0 : 0.9;
+  });
+  function press(el, jolt) {
+    el.classList.remove('down'); void el.offsetWidth; el.classList.add('down');
+    setTimeout(() => { thud(); if (jolt) { pg.classList.remove('jolt'); void pg.offsetWidth; pg.classList.add('jolt'); } }, 250);
+  }
+
+  /* ───────── 阶段 ─────────
+     standby → cite（每按一次出一条）→ count（鼓点 3·2·1）→ reveal（横扫 + 名字 + 印章）→ gifts（奖品票根）*/
+  const items = [...cite.querySelectorAll('li')];
+  let phase = 'standby', shown = 0, busy = false;
+  function setBtn(t, show) { go.innerHTML = t + '<span class="hint">SPACE</span>'; go.classList.toggle('hide', !show); }
+
+  function nextCite() {
+    if (phase === 'standby') {
+      phase = 'cite'; ac(); startBed();
+      document.body.classList.remove('standby'); document.body.classList.add('citing');
+      cite.querySelector('.col-h').classList.add('in');
+    }
+    const li = items[shown++]; if (li) { li.classList.add('in'); tick(); }
+    setBtn(shown < items.length ? '下一条 ' + (shown + 1) + '/' + items.length : '揭晓 TA', true);
+  }
+  async function toCount() {
+    phase = 'count'; busy = true; setBtn('揭晓', false);
+    document.body.classList.remove('standby');
+    startHit(); drumroll(3);
+    $('caret').style.display = 'none';
+    $('prog').classList.add('run');
+    const dg = $('digits');
+    for (const n of ['3', '2', '1']) { dg.innerHTML = '<span>' + n + '</span>'; thud(); await wait(1000); }
+    dg.innerHTML = '';
+    await toReveal();
+  }
+  async function toReveal() {
+    phase = 'reveal'; busy = true; setBtn('大礼揭晓', false);
+    ac(); writeName(); void nameEl.offsetWidth;
+    const wp = $('wipe');
+    wp.classList.add('in'); swish();
+    await wait(620);
+    document.body.classList.add('revealed');
+    pg.classList.add('on'); wp.classList.add('out');
+    nameEl.classList.add('up'); boom(actx.currentTime + 0.02);
+    await wait(900);
+    press($('seal'), true);
+    await wait(500);
+    document.body.classList.add('named');
+    await wait(1200);
+    $('closeLine').classList.add('in'); chime();
+    await wait(1100);
+    if (tickets.length) setBtn('大礼揭晓', true); else setBtn('', false);
+    busy = false;
+  }
+  async function toGifts() {
+    if (!tickets.length) return;
+    phase = 'gifts'; busy = true; setBtn('大礼揭晓', false);
+    cite.classList.add('out');
+    await wait(420);
+    gifts.querySelector('.col-h').classList.add('in');
+    for (const t of tickets) { await wait(380); swish(); t.classList.add('in'); await wait(700); chime(); }
+    await wait(500);
+    press($('stamp'), false); boom(actx.currentTime + 0.27);
+    await wait(700);
+    setBtn('再盖一次', true); busy = false;
+  }
+  function advance() {
+    if (busy || setupOn()) return;
+    deckHold(true);
+    if (phase === 'standby' || (phase === 'cite' && shown < items.length)) nextCite();
+    else if (phase === 'cite') toCount();
+    else if (phase === 'reveal') toGifts();
+    else if (phase === 'gifts') { ac(); press($('stamp'), false); }
+  }
+  setBtn('开始颁奖', true);
+  go.addEventListener('click', advance);
+  $('cover').addEventListener('click', () => { if (phase === 'standby') advance(); });
+
+  /* ───────── 设置面板 ───────── */
+  const form = $('form');
+  function setupOn() { return $('setup').classList.contains('on'); }
+  const val = (v) => esc(v == null ? '' : v);
+  function field(id, label, v, hint) { return '<div class="f"><label for="' + id + '">' + label + (hint ? '<small>' + hint + '</small>' : '') + '</label><input id="' + id + '" value="' + val(v) + '"></div>'; }
+  function area(id, label, v, rows, hint) { return '<div class="f top"><label for="' + id + '">' + label + (hint ? '<small>' + hint + '</small>' : '') + '</label><textarea id="' + id + '" rows="' + rows + '">' + val(v) + '</textarea></div>'; }
+  const unN = (s) => String(s || '').replace(/\\n/g, '\n');
+  function openSetup() {
+    if (phase !== 'standby') return;
+    const ps = (C.prizes || []).slice(0, 3);
+    let pz = '';
+    for (let i = 0; i < 3; i++) {
+      const p = ps[i] || { big: '', small: '', title: '', desc: '', valid: '' };
+      pz += '<div class="pz" data-i="' + i + '"><div class="t">奖品 ' + (i + 1) + '</div>' +
+        '<input data-p="big" placeholder="存根大字" value="' + val(p.big) + '"><input data-p="small" placeholder="存根小字" value="' + val(p.small) + '"><input data-p="title" placeholder="标题" value="' + val(p.title) + '">' +
+        '<input class="wide" data-p="desc" placeholder="说明" value="' + val(p.desc) + '"><input class="wide" data-p="valid" placeholder="右下角有效期" value="' + val(p.valid) + '"></div>';
+    }
+    form.innerHTML =
+      '<div class="fs"><h4>基本信息</h4>' +
+        field('s_event', '活动名', C.event, '待机页、页脚') +
+        field('s_org', '活动全称', C.org, '揭晓版面左下') +
+        field('s_vol', '期号', C.vol) + field('s_date', '日期', C.date) + field('s_tag', '刊头英文', C.mastTag) +
+        field('s_award', '奖项名', C.award, '**本期** 变强调色') +
+        field('s_winner', '获奖人', C.winner, '揭晓时才出现') +
+        field('s_presenter', '颁奖人', C.presenter) +
+        field('s_seal0', '印章上行', (C.seal || [])[0]) + field('s_seal1', '印章下行', (C.seal || [])[1]) +
+        area('s_cites', '颁奖词', (C.citations || []).map(unN).join('\n\n'), 9, '2–6 条<br>每条之间空一行<br>条内回车＝换行') +
+        area('s_close', '收尾句', unN(C.closing), 2) +
+      '</div>' +
+      '<div class="fs"><h4>奖品</h4>' +
+        '<div class="f"><label for="s_np">奖品数量</label><select id="s_np"><option value="1">1 张</option><option value="2">2 张</option><option value="3">3 张</option></select></div>' +
+        field('s_gt', '奖品栏标题', C.giftsTitle) + pz +
+        field('s_st', '盖章字', C.stampText) + field('s_sd', '盖章日期', C.stampDate) +
+      '</div>';
+    const np = $('s_np'); np.value = String(Math.max(1, Math.min(3, ps.length || 1)));
+    const syncPz = () => form.querySelectorAll('.pz').forEach((e) => e.classList.toggle('off', +e.dataset.i >= +np.value));
+    np.onchange = syncPz; syncPz();
+    $('setup').classList.add('on'); deckHold(true);
+    setTimeout(() => $('s_event').focus(), 30);
+  }
+  function closeSetup() { $('setup').classList.remove('on'); form.innerHTML = ''; deckHold(true); }   // 关掉就清空表单，名字不留在页面里
+  function saveSetup() {
+    const g = (id) => $(id).value.trim();
+    const n = +$('s_np').value;
+    const ps = [...form.querySelectorAll('.pz')].slice(0, n).map((e) => {
+      const o = {}; e.querySelectorAll('[data-p]').forEach((x) => { o[x.dataset.p] = x.value.trim(); }); return o;
+    });
+    const citations = $('s_cites').value.replace(/\r/g, '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+    if (citations.length < 1) { $('s_cites').focus(); return; }
+    const out = { event: g('s_event'), org: g('s_org'), vol: g('s_vol'), date: g('s_date'), mastTag: g('s_tag'), award: g('s_award'),
+      winner: g('s_winner'), presenter: g('s_presenter'), seal: [g('s_seal0'), g('s_seal1')], citations, closing: $('s_close').value.trim(),
+      giftsTitle: g('s_gt'), prizes: ps, stampText: g('s_st'), stampDate: g('s_sd') };
+    try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (_) {}
+    location.reload();
+  }
+  $('gearBtn').addEventListener('click', (e) => { e.stopPropagation(); openSetup(); });
+  $('sCancel').onclick = closeSetup;
+  $('sSave').onclick = saveSetup;
+  $('sReset').onclick = () => { if (!confirm('清掉在页面里改过的内容，恢复成文件里 CONFIG 的默认？')) return; try { localStorage.removeItem(KEY); } catch (_) {} location.reload(); };
+  $('setup').addEventListener('mousedown', (e) => { if (e.target.id === 'setup') closeSetup(); });
+
+  /* ───────── 键盘 ─────────
+     空格 / 回车：推进；R：从头再来；S：设置（待机时）；F：全屏（单独打开时）。
+     放进 HTML PPT 外壳里时，方向键 / Esc 转给外壳翻页。 */
+  function deckHold(on) { if (inParent) window.parent.postMessage({ type: 'deck-hold', on: !!on }, '*'); }
+  window.deckHold = deckHold;
+  const typing = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  document.addEventListener('keydown', (e) => {
+    if (setupOn()) {
+      if (e.key === 'Escape') { e.preventDefault(); closeSetup(); }
+      else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveSetup(); }
+      return;   // 设置打开时键盘只管输入，不触发颁奖
+    }
+    if (typing(e.target)) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); return; }
+    if (e.key === 'r' || e.key === 'R') { e.preventDefault(); location.reload(); return; }
+    if ((e.key === 's' || e.key === 'S') && phase === 'standby') { e.preventDefault(); openSetup(); return; }
+    if ((e.key === 'f' || e.key === 'F') && !inParent) { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); return; }
+    if (inParent && ['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) { e.preventDefault(); window.parent.postMessage({ type: 'deck-key', key: e.key }, '*'); }
+  });
+  window.addEventListener('load', () => deckHold(true));
+
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fitAll);
+  fitAll();
+  // 排练 / 截图用
+  window.__award = { advance, openSetup, closeSetup, get phase() { return phase; }, get shown() { return shown; }, get busy() { return busy; } };
+})();
+</script>
+
+<!-- 字体提示：电脑上没装模板字体时，左下角提醒一次；按任意键或点别处收起，点「不再提示」以后不再出现 -->
+<div id="fontHint" role="note">
+  <b>这台电脑还没装模板用的字体</b>
+  <span id="fontHintList"></span>
+  <span class="fh-note">现在先用系统字体显示，不影响使用。装好后刷新页面即可。</span>
+  <button type="button" id="fontHintOff">不再提示</button>
+</div>
+<style>
+  #fontHint { position: fixed; left: 20px; bottom: 20px; z-index: 99999; max-width: 440px; padding: 14px 16px; border-radius: 14px; background: #fff; color: #17443B; font: 14px/1.65 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.18); display: none; flex-direction: column; gap: 4px; text-align: left; }
+  #fontHint b { font-size: 15px; }
+  #fontHint a { color: #00906C; font-weight: 600; }
+  #fontHint .fh-note { color: #627E75; font-size: 13px; }
+  #fontHint button { align-self: flex-start; margin-top: 4px; border: 1px solid #D5E5DD; background: #fff; border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 12px; color: #627E75; cursor: pointer; }
+</style>
+<script>
+(function () {
+  var FONTS = [{"name": "阿里巴巴普惠体 3.0", "url": "https://www.alibabafonts.com/#/font", "tip": "下载「阿里巴巴普惠体 3.0」，装 55 Regular、65 Medium、85 Bold、115 Black 四个字重", "faces": [[400, ["Alibaba PuHuiTi 3 55 Regular", "Alibaba PuHuiTi 3.0 55 Regular", "AlibabaPuHuiTi_3_55_Regular", "AlibabaPuHuiTi-3-55-Regular", "Alibaba PuHuiTi", "AlibabaPuHuiTi-Regular"]], [700, ["Alibaba PuHuiTi 3 85 Bold", "Alibaba PuHuiTi 3.0 85 Bold", "AlibabaPuHuiTi_3_85_Bold", "AlibabaPuHuiTi-3-85-Bold", "Alibaba PuHuiTi Bold", "AlibabaPuHuiTi-Bold"]], [900, ["Alibaba PuHuiTi 3 115 Black", "Alibaba PuHuiTi 3.0 115 Black", "AlibabaPuHuiTi_3_115_Black", "AlibabaPuHuiTi-3-115-Black"]]]}, {"name": "站酷快乐体", "url": "https://www.zcool.com.cn/special/zcoolfonts/", "tip": "颁奖页的手写字用它，在站酷字库页面找「站酷快乐体」下载", "faces": [[400, ["PingFangShiGuangTi", "平方时光体", "ZCOOL KuaiLe Regular", "ZCOOL KuaiLe", "ZCOOLKuaiLe-Regular", "站酷快乐体2016修订版", "HappyZcool-2016"]]]}];
+  var KEY = 'yal-font-hint-off';
+  try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+  if (!window.FontFace) return;
+  var n = 0;
+  function has(names, w) {
+    var src = names.map(function (x) { return 'local("' + x + '")'; }).join(', ');
+    return new FontFace('YALFontCheck' + (n++), src, { weight: String(w) }).load().then(function () { return true; }, function () { return false; });
+  }
+  Promise.all(FONTS.map(function (F) {
+    return Promise.all(F.faces.map(function (f) { return has(f[1], f[0]); }))
+      .then(function (ok) { return ok.every(Boolean) ? null : F; });
+  })).then(function (missing) {
+    missing = missing.filter(Boolean);
+    if (!missing.length) return;
+    var box = document.getElementById('fontHint'), list = document.getElementById('fontHintList');
+    list.innerHTML = missing.map(function (F) {
+      return '· <a href="' + F.url + '" target="_blank" rel="noopener">' + F.name + '</a>：' + F.tip;
+    }).join('<br>');
+    box.style.display = 'flex';
+    function hide() {
+      box.style.display = 'none';
+      document.removeEventListener('keydown', hide, true);
+      document.removeEventListener('pointerdown', outside, true);
+    }
+    function outside(e) { if (!box.contains(e.target)) hide(); }
+    document.addEventListener('keydown', hide, true);
+    document.addEventListener('pointerdown', outside, true);
+    document.getElementById('fontHintOff').onclick = function () {
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      hide();
+    };
+  });
+})();
+</script>
+</body>
+</html>

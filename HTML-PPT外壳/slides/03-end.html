@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>结尾</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  body { background: var(--green); color: #fff; }
+  #sky { position: absolute; inset: 0; z-index: 0; }
+  .center { position: absolute; left: 0; right: 0; top: 340px; text-align: center; z-index: 2; }
+  .center img { height: 84px; }
+  h1 { margin-top: 36px; font: 900 170px/1 var(--font-title); color: #fff; }
+  .sub { margin-top: 34px; font-size: 42px; color: rgba(255,255,255,.92); }
+  .sub b { color: var(--gold); }
+</style>
+</head>
+<body>
+  <canvas id="sky" width="1920" height="1080"></canvas>
+  <div class="center">
+    <img class="rise d1" src="../assets/brand/yal-white.png" alt="YAL">
+    <h1 class="rise d2">谢谢大家</h1>
+    <div class="sub rise d3">结尾一句话，<b>重点</b>用黄色</div>
+  </div>
+<script src="../shared/slide.js"></script>
+<script>
+  // 背景：缓慢闪烁的星尘
+  const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+  const dust = Array.from({ length: 220 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, r: Math.random() * 1.8 + .4, p: Math.random() * 6 }));
+  (function draw(now) {
+    const t = now / 1000; cx.clearRect(0, 0, 1920, 1080);
+    dust.forEach(d => { cx.fillStyle = 'rgba(255,255,255,' + (.12 + .3 * Math.sin(t * 1.5 + d.p) ** 2) + ')'; cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 7); cx.fill(); });
+    requestAnimationFrame(draw);
+  })(0);
+</script>
+</body>
+</html>
